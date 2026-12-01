@@ -1,0 +1,64 @@
+{
+  "metadata": {
+    "zone": "Pilot Zone A (East Cairo: GUC <-> South/North Teseen <-> Point 90 Monorail) + Extension B (Midar / GIU)",
+    "crs": "EPSG:4326",
+    "note": "Seed dataset for Day-1 immediate execution; swap buildings[] with Biotech Lead's clipped GlobalBuildingAtlas GeoJSON (<15 MB) once ready."
+  },
+  "presets": [
+    { "id": "guc_gate", "name": "GUC Main Gate (Fifth Settlement)", "coord": [31.4415, 29.9868] },
+    { "id": "arabella", "name": "Arabella Plaza / West Arabella", "coord": [31.4342, 29.9935] },
+    { "id": "south_teseen_hub", "name": "South Teseen Microbus & Bus Hub", "coord": [31.4488, 30.0025] },
+    { "id": "downtown_katameya", "name": "Downtown Katameya Mall", "coord": [31.4165, 30.0175] },
+    { "id": "point90_monorail", "name": "Point 90 / AUC East Nile Monorail", "coord": [31.4945, 30.0206] },
+    { "id": "concord_plaza", "name": "Concord Plaza (South Teseen)", "coord": [31.4840, 30.0235] },
+    { "id": "giu_nac", "name": "GIU Campus (New Administrative Capital)", "coord": [31.7180, 30.0095] }
+  ],
+  "buildings": [
+    { "id": "b1", "name": "GUC C-Building Block", "height_m": 22.0, "polygon": [[31.4408, 29.9872], [31.4422, 29.9872], [31.4422, 29.9882], [31.4408, 29.9882], [31.4408, 29.9872]] },
+    { "id": "b2", "name": "GUC H-Building (GIW Hall)", "height_m": 26.0, "polygon": [[31.4426, 29.9874], [31.4440, 29.9874], [31.4440, 29.9885], [31.4426, 29.9885], [31.4426, 29.9874]] },
+    { "id": "b3", "name": "Third District Residential Tower A", "height_m": 28.0, "polygon": [[31.4435, 29.9912], [31.4448, 29.9912], [31.4448, 29.9924], [31.4435, 29.9924], [31.4435, 29.9912]] },
+    { "id": "b4", "name": "Third District Shaded Arcade", "height_m": 24.0, "polygon": [[31.4442, 29.9942], [31.4455, 29.9942], [31.4455, 29.9956], [31.4442, 29.9956], [31.4442, 29.9942]] },
+    { "id": "b5", "name": "New Cairo Commercial Tower", "height_m": 32.0, "polygon": [[31.4465, 29.9980], [31.4480, 29.9980], [31.4480, 29.9995], [31.4465, 29.9995], [31.4465, 29.9980]] },
+    { "id": "b6", "name": "South Teseen Business Complex", "height_m": 36.0, "polygon": [[31.4492, 30.0020], [31.4510, 30.0020], [31.4510, 30.0036], [31.4492, 30.0036], [31.4492, 30.0020]] },
+    { "id": "b7", "name": "Arabella Commercial Block", "height_m": 20.0, "polygon": [[31.4345, 29.9930], [31.4358, 29.9930], [31.4358, 29.9944], [31.4345, 29.9944], [31.4345, 29.9930]] },
+    { "id": "b8", "name": "Point 90 Mall Structure", "height_m": 25.0, "polygon": [[31.4932, 30.0202], [31.4950, 30.0202], [31.4950, 30.0218], [31.4932, 30.0218], [31.4932, 30.0202]] },
+    { "id": "b9", "name": "AUC South Gate Residences", "height_m": 24.0, "polygon": [[31.4902, 30.0195], [31.4918, 30.0195], [31.4918, 30.0210], [31.4902, 30.0210], [31.4902, 30.0195]] },
+    { "id": "b10", "name": "Concord Plaza North Wing", "height_m": 30.0, "polygon": [[31.4832, 30.0230], [31.4852, 30.0230], [31.4852, 30.0246], [31.4832, 30.0246], [31.4832, 30.0230]] },
+    { "id": "b11", "name": "Teseen Tech Park Tower", "height_m": 40.0, "polygon": [[31.4680, 30.0145], [31.4700, 30.0145], [31.4700, 30.0165], [31.4680, 30.0165], [31.4680, 30.0145]] },
+    { "id": "b12", "name": "Greenway Residential Block", "height_m": 18.0, "polygon": [[31.4418, 29.9950], [31.4430, 29.9950], [31.4430, 29.9964], [31.4418, 29.9964], [31.4418, 29.9950]] }
+  ],
+  "transit_stops": [
+    { "id": "ts1", "name_en": "GUC Shuttle & Microbus Bay", "name_ar": "موقف الجامعة الألمانية", "mode": "microbus_hub", "operator": "Informal / GUC Shuttle", "fare_egp": 10, "coord": [31.4416, 29.9866] },
+    { "id": "ts2", "name_en": "Arabella Bus & Rabbit E-Scooter Zone", "name_ar": "منطقة سكوتر أرابيلا", "mode": "escooter_zone", "operator": "Rabbit Mobility Zone", "fare_egp": 25, "coord": [31.4346, 29.9936] },
+    { "id": "ts3", "name_en": "South Teseen Formal Bus & Microbus Hub", "name_ar": "موقف التسعين الجنوبي", "mode": "bus", "operator": "Mwasalat Misr / CTA / Microbus", "fare_egp": 15, "coord": [31.4488, 30.0025] },
+    { "id": "ts4", "name_en": "Point 90 / AUC East Nile Monorail Station", "name_ar": "محطة مونوريل بوينت 90", "mode": "monorail", "operator": "East Nile Monorail", "fare_egp": 35, "coord": [31.4945, 30.0206] },
+    { "id": "ts5", "name_en": "Concord Plaza Rabbit E-Scooter Hub", "name_ar": "محطة سكوتر كونكورد بلازا", "mode": "escooter_zone", "operator": "Rabbit Mobility Zone", "fare_egp": 25, "coord": [31.4840, 30.0235] },
+    { "id": "ts6", "name_en": "Cairo Ring Road BRT New Cairo Bridge", "name_ar": "محطة الأتوبيس الترددي الدائري", "mode": "brt", "operator": "Cairo BRT Phase 2", "fare_egp": 15, "coord": [31.4095, 30.0110] },
+    { "id": "ts7", "name_en": "Cairo Stadium Metro Line 3 Transfer", "name_ar": "محطة مترو الاستاد (الخط الثالث)", "mode": "metro", "operator": "Cairo Metro Line 3", "fare_egp": 15, "coord": [31.3175, 30.0728] },
+    { "id": "ts8", "name_en": "Midar Mostakbal City Monorail Feeder", "name_ar": "محطة مدينة مستقبل - ميدار", "mode": "monorail", "operator": "East Nile Monorail / Midar", "fare_egp": 45, "coord": [31.6150, 30.0280] },
+    { "id": "ts9", "name_en": "GIU New Administrative Capital Station", "name_ar": "محطة الجامعة الألمانية الدولية - العاصمة", "mode": "monorail", "operator": "East Nile Monorail", "fare_egp": 60, "coord": [31.7180, 30.0095] }
+  ],
+  "hydration_pois": [
+    { "id": "w1", "name_en": "GUC Gate B Drinking Fountain", "name_ar": "مبرد مياه بوابة الجامعة الألمانية", "poi_type": "drinking_fountain", "is_free": true, "coord": [31.4420, 29.9873] },
+    { "id": "w2", "name_en": "Al-Rahma Mosque Sabil (Third District)", "name_ar": "سبيل مسجد الرحمة - التجمع الخامس", "poi_type": "sabil", "is_free": true, "coord": [31.4446, 29.9949] },
+    { "id": "w3", "name_en": "Arabella Plaza Water & Cooling Stop", "name_ar": "نقطة مياه أرابيلا بلازا", "poi_type": "kiosk", "is_free": false, "coord": [31.4351, 29.9937] },
+    { "id": "w4", "name_en": "Point 90 Mall Entrance Hydration Cooler", "name_ar": "نقطة مياه بوينت 90", "poi_type": "campus_cooler", "is_free": true, "coord": [31.4939, 30.0209] },
+    { "id": "w5", "name_en": "Concord Plaza Shaded Fountain", "name_ar": "نقطة مياه كونكورد بلازا", "poi_type": "drinking_fountain", "is_free": true, "coord": [31.4843, 30.0238] }
+  ],
+  "parking_bays": [
+    { "id": "p1", "name_en": "GUC H-Building North-East Bay", "name_ar": "موقف مبنى H الجامعة الألمانية", "capacity": 45, "is_park_and_ride": false, "near_station": "GUC Shuttle Bay", "hourly_egp": 0, "coord": [31.4434, 29.9886] },
+    { "id": "p2", "name_en": "Third District Tower Shadow Lot", "name_ar": "موقف برج الحي الثالث المظلل", "capacity": 30, "is_park_and_ride": false, "near_station": "South Teseen Hub", "hourly_egp": 10, "coord": [31.4443, 29.9925] },
+    { "id": "p3", "name_en": "South Teseen Business Tower Park & Ride", "name_ar": "موقف التسعين الجنوبي المظلل", "capacity": 80, "is_park_and_ride": true, "near_station": "South Teseen Formal Bus Hub", "hourly_egp": 15, "coord": [31.4501, 30.0037] },
+    { "id": "p4", "name_en": "Point 90 Monorail Park & Ride (East Wing)", "name_ar": "موقف مونوريل بوينت 90 (اركن واركب)", "capacity": 120, "is_park_and_ride": true, "near_station": "Point 90 East Nile Monorail", "hourly_egp": 20, "coord": [31.4941, 30.0219] },
+    { "id": "p5", "name_en": "Concord Plaza North Shaded Lot", "name_ar": "موقف كونكورد بلازا الشمالي", "capacity": 65, "is_park_and_ride": true, "near_station": "Concord Plaza Rabbit Hub", "hourly_egp": 20, "coord": [31.4842, 30.0247] },
+    { "id": "p6", "name_en": "Teseen Tech Park Deep-Shade Deck", "name_ar": "موقف برج تيك بارك التسعين", "capacity": 90, "is_park_and_ride": true, "near_station": "South Teseen Corridor", "hourly_egp": 15, "coord": [31.4690, 30.0166] }
+  ],
+  "siting_candidates": [
+    { "id": "sc1", "name": "GUC ↔ Arabella Corridor Midpoint", "coord": [31.4382, 29.9905], "volume_400m_m3": 420000, "dist_to_transit_m": 780, "lst_c": 41.2, "shade_frac": 0.28, "has_water_within_500m": false },
+    { "id": "sc2", "name": "South Teseen – Third District Junction", "coord": [31.4485, 30.0022], "volume_400m_m3": 680000, "dist_to_transit_m": 1250, "lst_c": 43.5, "shade_frac": 0.22, "has_water_within_500m": false },
+    { "id": "sc3", "name": "Point 90 Monorail West Pedestrian Approach", "coord": [31.4910, 30.0204], "volume_400m_m3": 590000, "dist_to_transit_m": 450, "lst_c": 42.8, "shade_frac": 0.19, "has_water_within_500m": true },
+    { "id": "sc4", "name": "Concord Plaza – North Teseen Connector", "coord": [31.4820, 30.0255], "volume_400m_m3": 540000, "dist_to_transit_m": 1100, "lst_c": 40.9, "shade_frac": 0.35, "has_water_within_500m": true },
+    { "id": "sc5", "name": "Teseen Tech Park Last-Mile Plaza", "coord": [31.4692, 30.0158], "volume_400m_m3": 750000, "dist_to_transit_m": 1650, "lst_c": 44.1, "shade_frac": 0.24, "has_water_within_500m": false },
+    { "id": "sc6", "name": "Midar Mostakbal City Gate Feeder Hub (Ext B)", "coord": [31.6120, 30.0265], "volume_400m_m3": 480000, "dist_to_transit_m": 920, "lst_c": 43.0, "shade_frac": 0.18, "has_water_within_500m": false }
+  ]
+}

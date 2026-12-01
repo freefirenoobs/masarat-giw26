@@ -1,0 +1,78 @@
+openapi: 3.0.3
+info:
+  title: Masarat API (masarat.app — GIW 2026 Track 1)
+  version: 1.0.0
+  description: >
+    Cairo 3D Shade-Aware, Healthy & Multimodal Last-Mile Navigator,
+    3D Shaded Car Parking Finder, and B2B E-Scooter/Shelter Siting Engine.
+paths:
+  /api/v1/health:
+    get:
+      summary: Service health & loaded spatial dataset stats
+      responses:
+        '200':
+          description: OK
+  /api/v1/map/layers:
+    get:
+      summary: GeoJSON layers for MapLibre GL JS 3D (buildings, dynamic shadows at hour, transit stops, water fountains, parking)
+      parameters:
+        - name: hour
+          in: query
+          schema: { type: number, default: 14.0 }
+        - name: month
+          in: query
+          schema: { type: integer, default: 7 }
+      responses:
+        '200':
+          description: Map layers GeoJSON bundle
+  /api/v1/route/plan:
+    post:
+      summary: Plan Point A to Point B route (Fastest, Shaded Cool-Walk, Clean-Air Runner, or Logical Multimodal with Transit/E-Scooter/Taxi)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [origin, destination]
+              properties:
+                origin: { type: array, items: { type: number }, example: [31.4415, 29.9868] }
+                destination: { type: array, items: { type: number }, example: [31.4910, 30.0255] }
+                preference: { type: string, enum: [shaded, fastest, clean_air, multimodal], default: shaded }
+                activity: { type: string, enum: [walk, brisk_walk, run, escooter], default: walk }
+                hour: { type: number, default: 14.0 }
+                month: { type: integer, default: 7 }
+                ambient_temp_c: { type: number, default: 35.0 }
+                user_weight_kg: { type: number, default: 70.0 }
+      responses:
+        '200':
+          description: Planned route with shade %, UTCI sun vs shade °C, calories, CO2 saved, nearest water fountain, and multimodal legs
+  /api/v1/parking/shaded:
+    get:
+      summary: Rank parking bays by 3D building shadow coverage across [start_hour, end_hour]
+      parameters:
+        - name: start_hour
+          in: query
+          schema: { type: number, default: 10.0 }
+        - name: end_hour
+          in: query
+          schema: { type: number, default: 15.0 }
+        - name: month
+          in: query
+          schema: { type: integer, default: 7 }
+        - name: ambient_temp_c
+          in: query
+          schema: { type: number, default: 35.0 }
+      responses:
+        '200':
+          description: Ranked shaded parking recommendations
+  /api/v1/siting/recommendations:
+    get:
+      summary: B2B/B2G optimal siting hotspots for E-Scooter hubs (Rabbit/Cairo Bike), Shaded Shelters, and Hydration Fountains
+      parameters:
+        - name: asset_type
+          in: query
+          schema: { type: string, enum: [all, escooter_hub, shaded_shelter, water_station], default: all }
+      responses:
+        '200':
+          description: Ranked B2B siting GeoJSON & KPIs

@@ -1,0 +1,36 @@
+# Raw geospatial & 3.1 GB GlobalBuildingAtlas files (Drive/USB only — NEVER commit!)
+data_raw/
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.tif
+*.tiff
+*.zip
+*.7z
+*.mp4
+*.mov
+
+# Secrets & local env
+.env
+.env.*
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Frontend
+node_modules/
+apps/web/dist/
+apps/web/.vite/
+
+# Local caches & video scratch
+spatial/cache/
+video_raw/
+.DS_Store
+Thumbs.db

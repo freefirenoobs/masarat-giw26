@@ -1,0 +1,116 @@
+from fastapi.testclient import TestClient
+from app.main import app
+
+client = TestClient(app)
+
+
+def test_health():
+    r = client.get("/api/v1/health")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["status"] == "ok"
+    assert body["buildings_loaded"] >= 10
+    assert body["transit_stops_loaded"] >= 5
+
+
+def test_shaded_vs_fastest_short_walk():
+    # GUC Gate -> Arabella (~1 km short walk)
+    shaded = client.post("/api/v1/route/plan", json={
+        "origin": [31.4415, 29.9868],
+        "destination": [31.4342, 29.9935],
+        "preference": "shaded",
+        "activity": "walk",
+        "hour": 14.0,
+    }).json()
+
+    fastest = client.post("/api/v1/route/plan", json={
+        "origin": [31.4415, 29.9868],
+        "destination": [31.4342, 29.9935],
+        "preference": "fastest",
+        "activity": "walk",
+        "hour": 14.0,
+    }).json()
+
+    assert shaded["shade_percentage"] > fastest["shade_percentage"]
+    assert shaded["thermal_comfort"]["route_feels_like_c"] < fastest["thermal_comfort"]["route_feels_like_c"]
+    assert shaded["health_and_climate"]["calories_kcal"] > 0
+    assert shaded["health_and_climate"]["co2_saved_grams"] > 0
+    assert shaded["nearest_water_fountain"] is not None
+
+
+def test_clean_air_runner_mode():
+    clean = client.post("/api/v1/route/plan", json={
+        "origin": [31.4415, 29.9868],
+        "destination": [31.4342, 29.9935],
+        "preference": "clean_air",
+        "activity": "run",
+        "hour": 17.5,  # Rush hour
+    }).json()
+    assert clean["air_quality"]["clean_air_score"] >= 70
+    assert clean["health_and_climate"]["calories_kcal"] > 40
+
+
+def test_logical_multimodal_and_taxi_fallback():
+    # GUC -> Point 90 Monorail (~6.5 km) -> Multimodal chain
+    multi = client.post("/api/v1/route/plan", json={
+        "origin": [31.4415, 29.9868],
+        "destination": [31.4945, 30.0206],
+        "preference": "multimodal",
+        "hour": 14.0,
+    }).json()
+    assert len(multi["legs"]) == 3
+    assert "Multimodal" in multi["recommendation_banner"]
+
+    # Remote unserved desert point -> Logical Taxi / Park & Ride fallback
+    taxi = client.post("/api/v1/route/plan", json={
+        "origin": [31.4415, 29.9868],
+        "destination": [31.5500, 29.9200],
+        "preference": "shaded",
+        "hour": 14.0,
+    }).json()
+    assert taxi["legs"][0]["mode"] == "taxi_or_park_and_ride"
+
+
+def test_shaded_parking_window():
+    r = client.get("/api/v1/parking/shaded?start_hour=10&end_hour=15&month=7&ambient_temp_c=36")
+    assert r.status_code == 200
+    body = r.json()
+    assert len(body["bays"]) >= 5
+    # Verify sorted by shade_coverage_pct descending
+    pcts = [b["shade_coverage_pct"] for b in body["bays"]]
+    assert pcts == sorted(pcts, reverse=True)
+
+
+def test_b2b_siting_recommendations():
+    r = client.get("/api/v1/siting/recommendations?asset_type=escooter_hub")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["total_recommendations"] >= 4
+    assert all(rec["asset_type"] == "escooter_hub" for rec in body["recommendations"])
+
+
+def test_geojson_autoloader_and_reload(tmp_path):
+    import json
+    from app.main import load_dataset
+
+    sample_gj = tmp_path / "zone_a_buildings.geojson"
+    sample_gj.write_text(json.dumps({
+        "type": "FeatureCollection",
+        "features": [{
+            "type": "Feature",
+            "properties": {"id": "gba_test_1", "height": 27.5},
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [[[31.441, 29.987], [31.442, 29.987], [31.442, 29.988], [31.441, 29.988], [31.441, 29.987]]],
+            },
+        }],
+    }), encoding="utf-8")
+
+    loaded = load_dataset(clipped_path=sample_gj)
+    assert loaded["buildings_source"] == "clipped_globalbuildingatlas_geojson"
+    assert len(loaded["buildings"]) == 1
+    assert loaded["buildings"][0]["height_m"] == 27.5
+
+    r = client.post("/api/v1/admin/reload-spatial")
+    assert r.status_code == 200
+    assert r.json()["status"] == "reloaded"

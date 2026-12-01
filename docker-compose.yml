@@ -1,0 +1,16 @@
+services:
+  postgis:
+    image: postgis/postgis:16-3.4
+    container_name: masarat-postgis
+    environment:
+      POSTGRES_USER: masarat
+      POSTGRES_PASSWORD: masarat_dev_password
+      POSTGRES_DB: masarat
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+      - ./sql/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+
+volumes:
+  postgis_data:
