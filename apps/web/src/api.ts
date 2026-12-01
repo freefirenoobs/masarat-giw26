@@ -1,9 +1,23 @@
-import type { ActivityType, RoutePreference, RouteResponse, ShadedParkingResponse, SitingResponse } from "./types";
+import type {
+  ActivityType,
+  HealthResponse,
+  RoutePreference,
+  RouteResponse,
+  ShadedParkingResponse,
+  SitingResponse,
+} from "./types";
 
-const API_BASE = import.meta.env.VITE_API_BASE || "http://127.0.0.1:8000";
+export const API_BASE = import.meta.env.VITE_API_BASE || "http://127.0.0.1:8000";
 
-export async function fetchMapLayers(hour: number, month = 7) {
-  const res = await fetch(`${API_BASE}/api/v1/map/layers?hour=${hour}&month=${month}`);
+export async function fetchHealth(): Promise<HealthResponse> {
+  const res = await fetch(`${API_BASE}/api/v1/health`);
+  return res.json();
+}
+
+export async function fetchMapLayers(hour: number, month = 7, includeBuildings = true) {
+  const res = await fetch(
+    `${API_BASE}/api/v1/map/layers?hour=${hour}&month=${month}&include_buildings=${includeBuildings}`
+  );
   return res.json();
 }
 

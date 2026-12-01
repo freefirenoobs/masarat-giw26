@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
-import { fetchMapLayers, fetchShadedParking, fetchSiting, planRoute } from "./api";
+import { API_BASE, fetchHealth, fetchMapLayers, fetchShadedParking, fetchSiting, planRoute } from "./api";
 import type {
   ActivityType,
+  BasemapMode,
+  HealthResponse,
   PresetPoint,
   RoutePreference,
   RouteResponse,
@@ -10,20 +12,61 @@ import type {
   SitingResponse,
 } from "./types";
 
+const CAIRO_LANDMARKS: Array<{ id: string; label: string; center: [number, number]; zoom: number; bearing: number }> = [
+  { id: "guc", label: "GUC Campus", center: [31.4425, 29.9885], zoom: 15.5, bearing: -20 },
+  { id: "teseen", label: "Teseen & Point 90", center: [31.4915, 30.0215], zoom: 15.3, bearing: -15 },
+  { id: "downtown", label: "Downtown & Nile", center: [31.2357, 30.0444], zoom: 15.2, bearing: -18 },
+  { id: "giza", label: "Giza & Pyramids", center: [31.1342, 29.9792], zoom: 14.8, bearing: 25 },
+  { id: "nac", label: "GIU / NAC", center: [31.7340, 30.0130], zoom: 14.8, bearing: -22 },
+];
+
+function getMapStyle(mode: BasemapMode): string | maplibregl.StyleSpecification {
+  if (mode === "street") return "https://tiles.openfreemap.org/styles/liberty";
+  if (mode === "dark") return "https://tiles.openfreemap.org/styles/fiord";
+  return {
+    version: 8,
+    sources: {
+      "esri-satellite": {
+        type: "raster",
+        tiles: [
+          "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        ],
+        tileSize: 256,
+        maxzoom: 18,
+        attribution: "Imagery © Esri, Maxar, Earthstar Geographics",
+      },
+    },
+    layers: [{ id: "esri-satellite-layer", type: "raster", source: "esri-satellite" }],
+  };
+}
+
+function toPointFC(items: Array<{ id?: string; name_en?: string; coord: [number, number] }>): GeoJSON.FeatureCollection {
+  return {
+    type: "FeatureCollection",
+    features: (items || []).map((item, idx) => ({
+      type: "Feature",
+      properties: { id: item.id || String(idx), name: item.name_en || "" },
+      geometry: { type: "Point", coordinates: item.coord },
+    })),
+  };
+}
+
 /**
- * Masarat (masarat.app) — Main Interactive 2D/3D Map & Side Panel (Starter for Manual CS Dev A)
- * Single unified app with instant 2D Map <-> 3D View toggle (also supports ?view=2d or ?view=3d).
- * TODO (Manual CS Dev A):
- *  1. Add click-on-map origin/destination pin dropping alongside presets.
- *  2. Add Arabic/English bilingual toggle & Transit/Water/Parking popup tooltips.
- *  3. Add Flight-Recorder Offline Demo toggle for the Dec 16 GUC auditorium pitch.
+ * Masarat (masarat.app) — Unified 2D/3D Greater Cairo Navigator
+ * Renders Greater Cairo 3D buildings (Overture Nov 2026: Bing + Google + Esri + OSM) via MVT vector tiles
+ * plus real-time 3D building solar shadows, multimodal routing, shaded parking, and B2B siting.
  */
 export default function App() {
   const mapEl = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
+  const layersDataRef = useRef<any>(null);
+  const routeGeojsonRef = useRef<GeoJSON.Feature<GeoJSON.LineString> | null>(null);
 
   const initial3D = new URLSearchParams(window.location.search).get("view") !== "2d";
   const [is3D, setIs3D] = useState<boolean>(initial3D);
+  const [basemap, setBasemap] = useState<BasemapMode>("dark");
+  const [activeLandmark, setActiveLandmark] = useState<string>("guc");
+  const [health, setHealth] = useState<HealthResponse | null>(null);
   const [tab, setTab] = useState<"route" | "parking" | "siting">("route");
   const [hour, setHour] = useState<number>(14);
   const [presets, setPresets] = useState<PresetPoint[]>([]);
@@ -38,75 +81,183 @@ export default function App() {
   const [parking, setParking] = useState<ShadedParkingResponse | null>(null);
   const [siting, setSiting] = useState<SitingResponse | null>(null);
 
-  // Initialize MapLibre GL JS 3D map with ODbL-clean OpenStreetMap tiles
+  const tilesReadyRef = useRef<boolean>(true);
+  const is3DRef = useRef<boolean>(initial3D);
+  is3DRef.current = is3D;
+
+  // Fetch API health & Greater Cairo 3D tile status once on mount
+  useEffect(() => {
+    fetchHealth()
+      .then((h) => {
+        setHealth(h);
+        tilesReadyRef.current = Boolean(h.greater_cairo_tiles_ready);
+      })
+      .catch(() => {});
+  }, []);
+
+  // Re-attach Masarat custom vector/GeoJSON layers on any style load
+  const attachMasaratLayers = useCallback(() => {
+    const map = mapRef.current;
+    if (!map || !map.isStyleLoaded()) return;
+
+    const data = layersDataRef.current;
+    const vis = is3DRef.current ? "visible" : "none";
+
+    // 1. Dynamic 3D Sun Shadows (real corridor buildings)
+    if (data?.shadows) {
+      if (!map.getSource("shadows")) {
+        map.addSource("shadows", { type: "geojson", data: data.shadows });
+        map.addLayer({
+          id: "shadows-fill",
+          type: "fill",
+          source: "shadows",
+          paint: { "fill-color": "#020617", "fill-opacity": 0.48 },
+        });
+      } else {
+        (map.getSource("shadows") as maplibregl.GeoJSONSource).setData(data.shadows);
+      }
+    }
+
+    // 2. Greater Cairo Full 3D Buildings Vector Tiles (Overture Nov 2026: Bing + Google + Esri + OSM)
+    if (tilesReadyRef.current) {
+      if (!map.getSource("cairo-3d-tiles")) {
+        map.addSource("cairo-3d-tiles", {
+          type: "vector",
+          tiles: [`${API_BASE}/api/v1/tiles/buildings/{z}/{x}/{y}.pbf`],
+          minzoom: 13,
+          maxzoom: 15,
+        });
+        map.addLayer({
+          id: "cairo-buildings-3d",
+          type: "fill-extrusion",
+          source: "cairo-3d-tiles",
+          "source-layer": "buildings",
+          minzoom: 13,
+          layout: { visibility: vis },
+          paint: {
+            "fill-extrusion-color": [
+              "interpolate",
+              ["linear"],
+              ["coalesce", ["get", "h"], 12],
+              6, "#38bdf8",
+              16, "#60a5fa",
+              28, "#818cf8",
+              50, "#f59e0b",
+            ],
+            "fill-extrusion-height": ["coalesce", ["get", "h"], 12],
+            "fill-extrusion-base": ["coalesce", ["get", "m"], 0],
+            "fill-extrusion-opacity": 0.86,
+          },
+        });
+      }
+    } else if (data?.buildings?.features?.length) {
+      // Fallback GeoJSON buildings for local offline dev without MBTiles
+      if (!map.getSource("buildings")) {
+        map.addSource("buildings", { type: "geojson", data: data.buildings });
+        map.addLayer({
+          id: "buildings-3d",
+          type: "fill-extrusion",
+          source: "buildings",
+          layout: { visibility: vis },
+          paint: {
+            "fill-extrusion-color": "#38bdf8",
+            "fill-extrusion-height": ["get", "height_m"],
+            "fill-extrusion-opacity": 0.85,
+          },
+        });
+      }
+    }
+
+    // 3. Transit Stops, Water Fountains, and Shaded Parking Bays
+    if (data?.transit_stops?.length && !map.getSource("transit-stops")) {
+      map.addSource("transit-stops", { type: "geojson", data: toPointFC(data.transit_stops) });
+      map.addLayer({
+        id: "transit-stops-circle",
+        type: "circle",
+        source: "transit-stops",
+        paint: { "circle-radius": 6, "circle-color": "#f97316", "circle-stroke-width": 2, "circle-stroke-color": "#0f172a" },
+      });
+    }
+    if (data?.hydration_pois?.length && !map.getSource("water-pois")) {
+      map.addSource("water-pois", { type: "geojson", data: toPointFC(data.hydration_pois) });
+      map.addLayer({
+        id: "water-pois-circle",
+        type: "circle",
+        source: "water-pois",
+        paint: { "circle-radius": 5.5, "circle-color": "#06b6d4", "circle-stroke-width": 2, "circle-stroke-color": "#0f172a" },
+      });
+    }
+    if (data?.parking_bays?.length && !map.getSource("parking-bays")) {
+      map.addSource("parking-bays", { type: "geojson", data: toPointFC(data.parking_bays) });
+      map.addLayer({
+        id: "parking-bays-circle",
+        type: "circle",
+        source: "parking-bays",
+        paint: { "circle-radius": 6, "circle-color": "#a855f7", "circle-stroke-width": 2, "circle-stroke-color": "#0f172a" },
+      });
+    }
+
+    // 4. Active Route Line
+    if (routeGeojsonRef.current) {
+      if (!map.getSource("active-route")) {
+        map.addSource("active-route", { type: "geojson", data: routeGeojsonRef.current });
+        map.addLayer({
+          id: "active-route-casing",
+          type: "line",
+          source: "active-route",
+          paint: { "line-color": "#064e3b", "line-width": 10, "line-opacity": 0.7 },
+        });
+        map.addLayer({
+          id: "active-route-line",
+          type: "line",
+          source: "active-route",
+          paint: { "line-color": "#10b981", "line-width": 5 },
+        });
+      } else {
+        (map.getSource("active-route") as maplibregl.GeoJSONSource).setData(routeGeojsonRef.current);
+      }
+    }
+  }, []);
+
+  // Initialize MapLibre GL JS 3D map centered on GUC Campus & Fifth Settlement
   useEffect(() => {
     if (!mapEl.current || mapRef.current) return;
     const map = new maplibregl.Map({
       container: mapEl.current,
-      center: [31.445, 29.995],
-      zoom: 13.8,
-      pitch: initial3D ? 52 : 0,
-      bearing: initial3D ? -18 : 0,
-      style: {
-        version: 8,
-        sources: {
-          osm: {
-            type: "raster",
-            tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-            tileSize: 256,
-            attribution: "© OpenStreetMap contributors",
-          },
-        },
-        layers: [{ id: "osm-tiles", type: "raster", source: "osm" }],
-      },
+      center: [31.4425, 29.9885],
+      zoom: 15.4,
+      pitch: initial3D ? 56 : 0,
+      bearing: initial3D ? -20 : 0,
+      style: getMapStyle("dark"),
+      antialias: true,
     });
     map.addControl(new maplibregl.NavigationControl(), "top-right");
+    map.on("style.load", attachMasaratLayers);
     mapRef.current = map;
     return () => {
       map.remove();
       mapRef.current = null;
     };
-  }, []);
+  }, [attachMasaratLayers, initial3D]);
 
-  // Refresh 3D buildings & dynamic shadows whenever hour slider moves
+  // Switch basemap cleanly while preserving camera & Masarat 3D layers
+  const handleBasemapChange = (mode: BasemapMode) => {
+    setBasemap(mode);
+    const map = mapRef.current;
+    if (map) {
+      map.setStyle(getMapStyle(mode));
+    }
+  };
+
+  // Refresh dynamic 3D shadows & POIs whenever sun hour changes
   useEffect(() => {
-    fetchMapLayers(hour).then((data) => {
+    const includeBuildings = !tilesReadyRef.current;
+    fetchMapLayers(hour, 7, includeBuildings).then((data) => {
+      layersDataRef.current = data;
       if (data.presets?.length) setPresets(data.presets);
-      const map = mapRef.current;
-      if (!map) return;
-
-      const applyLayers = () => {
-        if (!map.getSource("shadows")) {
-          map.addSource("shadows", { type: "geojson", data: data.shadows });
-          map.addLayer({
-            id: "shadows-fill",
-            type: "fill",
-            source: "shadows",
-            paint: { "fill-color": "#0f172a", "fill-opacity": 0.45 },
-          });
-        } else {
-          (map.getSource("shadows") as maplibregl.GeoJSONSource).setData(data.shadows);
-        }
-
-        if (!map.getSource("buildings")) {
-          map.addSource("buildings", { type: "geojson", data: data.buildings });
-          map.addLayer({
-            id: "buildings-3d",
-            type: "fill-extrusion",
-            source: "buildings",
-            paint: {
-              "fill-extrusion-color": "#38bdf8",
-              "fill-extrusion-height": ["get", "height_m"],
-              "fill-extrusion-opacity": 0.85,
-            },
-          });
-        }
-      };
-
-      if (map.isStyleLoaded()) applyLayers();
-      else map.once("load", applyLayers);
+      attachMasaratLayers();
     });
-  }, [hour]);
+  }, [hour, attachMasaratLayers]);
 
   // Compute route when Route tab inputs change
   useEffect(() => {
@@ -117,34 +268,25 @@ export default function App() {
 
     planRoute({ origin: o, destination: d, preference, activity, hour }).then((res) => {
       setRoute(res);
-      const map = mapRef.current;
-      if (!map || !res.geojson) return;
-      if (!map.getSource("active-route")) {
-        map.addSource("active-route", { type: "geojson", data: res.geojson });
-        map.addLayer({
-          id: "active-route-line",
-          type: "line",
-          source: "active-route",
-          paint: { "line-color": "#10b981", "line-width": 6 },
-        });
-      } else {
-        (map.getSource("active-route") as maplibregl.GeoJSONSource).setData(res.geojson);
+      if (res.geojson) {
+        routeGeojsonRef.current = res.geojson;
+        attachMasaratLayers();
       }
     });
-  }, [tab, presets, origIdx, destIdx, preference, activity, hour]);
+  }, [tab, presets, origIdx, destIdx, preference, activity, hour, attachMasaratLayers]);
 
-  // Smoothly toggle 2D flat map <-> 3D extruded buildings without reloading state
+  // Smoothly toggle 2D flat map <-> 3D extruded buildings
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     map.easeTo({
-      pitch: is3D ? 52 : 0,
-      bearing: is3D ? -18 : 0,
+      pitch: is3D ? 56 : 0,
+      bearing: is3D ? -20 : 0,
       duration: 450,
     });
-    if (map.getLayer("buildings-3d")) {
-      map.setLayoutProperty("buildings-3d", "visibility", is3D ? "visible" : "none");
-    }
+    const vis = is3D ? "visible" : "none";
+    if (map.getLayer("cairo-buildings-3d")) map.setLayoutProperty("cairo-buildings-3d", "visibility", vis);
+    if (map.getLayer("buildings-3d")) map.setLayoutProperty("buildings-3d", "visibility", vis);
   }, [is3D]);
 
   useEffect(() => {
@@ -155,13 +297,26 @@ export default function App() {
     if (tab === "siting") fetchSiting("all").then(setSiting);
   }, [tab]);
 
+  const flyToLandmark = (lm: (typeof CAIRO_LANDMARKS)[number]) => {
+    setActiveLandmark(lm.id);
+    mapRef.current?.flyTo({
+      center: lm.center,
+      zoom: lm.zoom,
+      pitch: is3D ? 58 : 0,
+      bearing: is3D ? lm.bearing : 0,
+      duration: 1400,
+    });
+  };
+
+  const totalCairoBuildings = health?.greater_cairo_stats?.total_buildings;
+
   return (
     <div className="layout">
       <aside className="sidebar">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
           <div>
             <h2 style={{ margin: 0 }}>Masarat</h2>
-            <small style={{ color: "#94a3b8" }}>masarat.app — Shade, Health & Multimodal</small>
+            <small style={{ color: "#94a3b8" }}>masarat.app — Greater Cairo 3D Navigator</small>
           </div>
           <button
             onClick={() => setIs3D((v) => !v)}
@@ -178,6 +333,30 @@ export default function App() {
           >
             {is3D ? "3D View" : "2D Map"}
           </button>
+        </div>
+
+        {totalCairoBuildings ? (
+          <div className="badge-pill">
+            <span>🏙️</span>
+            <span>
+              <strong>{(totalCairoBuildings / 1_000_000).toFixed(2)}M</strong> Greater Cairo 3D Buildings (Bing + Google + OSM)
+            </span>
+          </div>
+        ) : null}
+
+        <div className="card">
+          <label>Basemap Layer</label>
+          <div className="pills-3">
+            <button className={basemap === "dark" ? "active" : ""} onClick={() => handleBasemapChange("dark")}>Dark 3D</button>
+            <button className={basemap === "street" ? "active" : ""} onClick={() => handleBasemapChange("street")}>Street 3D</button>
+            <button className={basemap === "satellite" ? "active" : ""} onClick={() => handleBasemapChange("satellite")}>Esri Satellite</button>
+          </div>
+          <div className="legend-row">
+            <span><span className="legend-dot" style={{ background: "#f97316" }} />Transit</span>
+            <span><span className="legend-dot" style={{ background: "#06b6d4" }} />Water</span>
+            <span><span className="legend-dot" style={{ background: "#a855f7" }} />Shaded Park</span>
+            <span><span className="legend-dot" style={{ background: "#10b981" }} />Route</span>
+          </div>
         </div>
 
         <div className="tabs">
@@ -280,7 +459,20 @@ export default function App() {
           </div>
         )}
       </aside>
-      <main ref={mapEl} className="map-container" />
+      <div className="map-stage">
+        <div className="map-overlay-bar">
+          {CAIRO_LANDMARKS.map((lm) => (
+            <button
+              key={lm.id}
+              className={`map-chip ${activeLandmark === lm.id ? "active" : ""}`}
+              onClick={() => flyToLandmark(lm)}
+            >
+              {lm.label}
+            </button>
+          ))}
+        </div>
+        <main ref={mapEl} className="map-container" />
+      </div>
     </div>
   );
 }

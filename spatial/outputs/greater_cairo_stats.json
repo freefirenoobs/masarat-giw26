@@ -1,0 +1,18 @@
+{
+  "overture_release": "2026-11-18.0",
+  "bbox": [
+    30.88,
+    29.82,
+    31.76,
+    30.22
+  ],
+  "total_buildings": 1320838,
+  "zone_a_shadow_buildings": 1800,
+  "mbtiles_size_mb": 52.67,
+  "sources": {
+    "bing": 789792,
+    "google": 427657,
+    "osm": 103389
+  },
+  "built_at_utc": "2026-12-01T22:19:50Z"
+}

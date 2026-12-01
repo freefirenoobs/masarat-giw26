@@ -9,6 +9,10 @@ data_raw/
 *.tiff
 *.zip
 *.7z
+*.mbtiles
+*.pmtiles
+*.parquet
+*.geojsonl
 *.mp4
 *.mov
 

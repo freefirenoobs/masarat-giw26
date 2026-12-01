@@ -114,3 +114,14 @@ def test_geojson_autoloader_and_reload(tmp_path):
     r = client.post("/api/v1/admin/reload-spatial")
     assert r.status_code == 200
     assert r.json()["status"] == "reloaded"
+
+
+def test_map_layers_shadow_only_and_vector_tile_endpoint():
+    r = client.get("/api/v1/map/layers?hour=14&include_buildings=false")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["buildings"]["features"] == []
+    assert len(body["shadows"]["features"]) >= 1
+
+    tile_r = client.get("/api/v1/tiles/buildings/15/19245/13520.pbf")
+    assert tile_r.status_code in (200, 204)

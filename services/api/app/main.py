@@ -8,10 +8,11 @@ Run locally:
 from __future__ import annotations
 
 import json
+import sqlite3
 from pathlib import Path
 from typing import List, Literal, Tuple
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -23,6 +24,8 @@ from .solar_engine import cast_building_shadow, solar_position
 ROOT_DIR = Path(__file__).resolve().parents[3]
 SEED_PATH = ROOT_DIR / "spatial" / "outputs" / "seed_east_cairo.json"
 CLIPPED_BUILDINGS_PATH = ROOT_DIR / "spatial" / "outputs" / "zone_a_buildings.geojson"
+MBTILES_PATH = ROOT_DIR / "spatial" / "outputs" / "greater_cairo_buildings.mbtiles"
+STATS_PATH = ROOT_DIR / "spatial" / "outputs" / "greater_cairo_stats.json"
 
 
 def _extract_geojson_buildings(path: Path, max_features: int = 2500) -> List[dict]:
@@ -81,6 +84,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Encoding", "Content-Length", "Cache-Control"],
 )
 
 
@@ -97,15 +101,46 @@ class RouteRequest(BaseModel):
 
 @app.get("/api/v1/health")
 def health() -> dict:
+    stats = None
+    if STATS_PATH.exists():
+        try:
+            stats = json.loads(STATS_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            stats = None
     return {
         "status": "ok",
         "project": "Masarat (masarat.app — GIW 2026 Track 1)",
         "buildings_source": DATASET.get("buildings_source", "seed_east_cairo"),
         "buildings_loaded": len(DATASET.get("buildings", [])),
+        "greater_cairo_tiles_ready": MBTILES_PATH.exists(),
+        "greater_cairo_stats": stats,
         "transit_stops_loaded": len(DATASET.get("transit_stops", [])),
         "hydration_pois_loaded": len(DATASET.get("hydration_pois", [])),
         "parking_bays_loaded": len(DATASET.get("parking_bays", [])),
     }
+
+
+@app.get("/api/v1/tiles/buildings/{z}/{x}/{y}.pbf")
+def building_vector_tile(z: int, x: int, y: int) -> Response:
+    """Serve Greater Cairo 3D buildings as standard Mapbox Vector Tiles (.pbf) from MBTiles."""
+    if not MBTILES_PATH.exists() or z < 0 or z > 22:
+        return Response(status_code=204)
+    tms_y = (1 << z) - 1 - y
+    try:
+        with sqlite3.connect(f"file:{MBTILES_PATH.as_posix()}?mode=ro", uri=True) as conn:
+            row = conn.execute(
+                "SELECT tile_data FROM tiles WHERE zoom_level = ? AND tile_column = ? AND tile_row = ?",
+                (z, x, tms_y),
+            ).fetchone()
+    except sqlite3.Error:
+        return Response(status_code=204)
+    if not row or not row[0]:
+        return Response(status_code=204, headers={"Cache-Control": "public, max-age=3600"})
+    payload = bytes(row[0])
+    headers = {"Cache-Control": "public, max-age=86400"}
+    if payload[:2] == b"\x1f\x8b":
+        headers["Content-Encoding"] = "gzip"
+    return Response(content=payload, media_type="application/x-protobuf", headers=headers)
 
 
 @app.post("/api/v1/admin/reload-spatial")
@@ -124,17 +159,19 @@ def reload_spatial() -> dict:
 def map_layers(
     hour: float = Query(14.0, ge=0.0, le=23.9),
     month: int = Query(7, ge=1, le=12),
+    include_buildings: bool = Query(True),
 ) -> dict:
     sun = solar_position(hour, month)
     building_features: List[dict] = []
     shadow_features: List[dict] = []
 
     for b in DATASET.get("buildings", []):
-        building_features.append({
-            "type": "Feature",
-            "properties": {"id": b["id"], "name": b["name"], "height_m": b["height_m"]},
-            "geometry": {"type": "Polygon", "coordinates": [b["polygon"]]},
-        })
+        if include_buildings:
+            building_features.append({
+                "type": "Feature",
+                "properties": {"id": b["id"], "name": b["name"], "height_m": b["height_m"]},
+                "geometry": {"type": "Polygon", "coordinates": [b["polygon"]]},
+            })
         shadow_poly = cast_building_shadow(b["polygon"], b["height_m"], hour, month)
         if shadow_poly:
             shadow_features.append({

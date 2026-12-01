@@ -1,5 +1,24 @@
 export type RoutePreference = "shaded" | "fastest" | "clean_air" | "multimodal";
 export type ActivityType = "walk" | "brisk_walk" | "run" | "escooter";
+export type BasemapMode = "dark" | "street" | "satellite";
+
+export interface HealthResponse {
+  status: string;
+  project: string;
+  buildings_source: string;
+  buildings_loaded: number;
+  greater_cairo_tiles_ready?: boolean;
+  greater_cairo_stats?: {
+    overture_release?: string;
+    total_buildings: number;
+    zone_a_shadow_buildings: number;
+    mbtiles_size_mb: number;
+    sources?: Record<string, number>;
+  } | null;
+  transit_stops_loaded: number;
+  hydration_pois_loaded: number;
+  parking_bays_loaded: number;
+}
 
 export interface PresetPoint {
   id: string;
