@@ -229,9 +229,13 @@ export default function App() {
   }, []);
 
   // Re-attach Masarat 3D & transit layers whenever map style loads or switches
-  const attachMasaratLayers = useCallback(() => {
+  const attachMasaratLayers = useCallback((force = false) => {
     const map = mapRef.current;
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map) return;
+    if (!force && !map.isStyleLoaded()) {
+      // Inline raster styles (e.g. Esri Satellite) report isStyleLoaded()=false while tiles stream
+      if (!map.getStyle()?.layers?.length) return;
+    }
 
     const data = layersDataRef.current;
     const vis = is3DRef.current ? "visible" : "none";
@@ -379,7 +383,7 @@ export default function App() {
       antialias: true,
     });
     map.addControl(new maplibregl.NavigationControl(), "top-right");
-    map.on("style.load", attachMasaratLayers);
+    map.on("style.load", () => attachMasaratLayers(true));
 
     // Click-on-map handler: drop A/B pin or inspect Transit/Water/Parking POI popup
     map.on("click", (e) => {
@@ -438,7 +442,11 @@ export default function App() {
 
   const handleBasemapChange = (mode: BasemapMode) => {
     setBasemap(mode);
-    mapRef.current?.setStyle(getMapStyle(mode));
+    const map = mapRef.current;
+    if (!map) return;
+    map.setStyle(getMapStyle(mode));
+    map.once("style.load", () => attachMasaratLayers(true));
+    map.once("idle", () => attachMasaratLayers(true));
   };
 
   // Refresh dynamic 3D shadows & Greater Cairo POIs whenever sun hour changes
