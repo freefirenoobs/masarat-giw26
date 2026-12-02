@@ -283,6 +283,37 @@ def geocode_reverse(
     return {"label": f"Pin ({lat:.4f}, {lon:.4f})", "coord": [round(lon, 6), round(lat, 6)]}
 
 
+@app.get("/api/v1/nearby")
+def nearby_pois(
+    lon: float = Query(..., ge=24.0, le=37.0),
+    lat: float = Query(..., ge=22.0, le=32.0),
+    kind: Literal["transit", "water", "parking"] = Query("transit"),
+    limit: int = Query(5, ge=1, le=20),
+) -> dict:
+    """Return nearest Greater Cairo transit stations, drinking water fountains, or shaded parking bays."""
+    key_map = {
+        "transit": "transit_stops",
+        "water": "hydration_pois",
+        "parking": "parking_bays",
+    }
+    pool = DATASET.get(key_map[kind], [])
+    ranked = []
+    for item in pool:
+        c = item.get("coord")
+        if not c or len(c) != 2:
+            continue
+        d = haversine_m((lon, lat), (float(c[0]), float(c[1])))
+        ranked.append((d, item))
+    ranked.sort(key=lambda pair: pair[0])
+    results = []
+    for d, item in ranked[:limit]:
+        results.append({
+            **item,
+            "distance_m": round(d, 0),
+        })
+    return {"kind": kind, "origin": [round(lon, 6), round(lat, 6)], "results": results}
+
+
 @app.get("/api/v1/tiles/buildings/{z}/{x}/{y}.pbf")
 def building_vector_tile(z: int, x: int, y: int) -> Response:
     """Serve Greater Cairo 3D buildings as standard Mapbox Vector Tiles (.pbf) from MBTiles."""

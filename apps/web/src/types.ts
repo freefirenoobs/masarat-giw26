@@ -17,6 +17,18 @@ export interface SearchPlace {
   source?: string;
 }
 
+export interface NearbyPOI {
+  id: string;
+  name_en: string;
+  name_ar?: string;
+  mode?: string;
+  operator?: string;
+  poi_type?: string;
+  is_free?: boolean;
+  distance_m: number;
+  coord: [number, number];
+}
+
 export interface HealthResponse {
   status: string;
   project: string;

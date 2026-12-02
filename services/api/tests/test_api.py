@@ -153,3 +153,12 @@ def test_google_maps_search_and_smart_modes():
     }).json()
     assert runner["runner_summary"]["goal"] == "tempo"
     assert runner["runner_summary"]["est_hydration_ml"] > 0
+
+    near_t = client.get("/api/v1/nearby?lon=31.4415&lat=29.9868&kind=transit&limit=3")
+    assert near_t.status_code == 200
+    assert len(near_t.json()["results"]) >= 1
+    assert near_t.json()["results"][0]["distance_m"] >= 0
+
+    near_w = client.get("/api/v1/nearby?lon=31.4415&lat=29.9868&kind=water&limit=3")
+    assert near_w.status_code == 200
+    assert len(near_w.json()["results"]) >= 1

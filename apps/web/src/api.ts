@@ -1,6 +1,7 @@
 import type {
   ActivityType,
   HealthResponse,
+  NearbyPOI,
   RoutePreference,
   RouteResponse,
   RunnerSettings,
@@ -14,6 +15,17 @@ export const API_BASE = import.meta.env.VITE_API_BASE || "http://127.0.0.1:8000"
 export async function fetchHealth(): Promise<HealthResponse> {
   const res = await fetch(`${API_BASE}/api/v1/health`);
   return res.json();
+}
+
+export async function fetchNearby(
+  lon: number,
+  lat: number,
+  kind: "transit" | "water" | "parking",
+  limit = 5
+): Promise<NearbyPOI[]> {
+  const res = await fetch(`${API_BASE}/api/v1/nearby?lon=${lon}&lat=${lat}&kind=${kind}&limit=${limit}`);
+  const data = await res.json();
+  return data.results || [];
 }
 
 export async function searchPlaces(q: string): Promise<SearchPlace[]> {
