@@ -1,0 +1,4191 @@
+{
+  "source": "OpenStreetMap Overpass (Greater Cairo) + Verified East Cairo Seed",
+  "transit_stops": [
+    {
+      "id": "osm_s_312555676",
+      "name_en": "Maadi",
+      "name_ar": "المعادى",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.258074,
+        29.95984
+      ]
+    },
+    {
+      "id": "osm_s_316631605",
+      "name_en": "Omm El Misryeen",
+      "name_ar": "أم المصريين",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.207964,
+        30.005208
+      ]
+    },
+    {
+      "id": "osm_s_316632871",
+      "name_en": "Behooth",
+      "name_ar": "البحوث",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.200344,
+        30.03578
+      ]
+    },
+    {
+      "id": "osm_s_316632940",
+      "name_en": "Dokki",
+      "name_ar": "الدقى",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.212045,
+        30.038222
+      ]
+    },
+    {
+      "id": "osm_s_316632961",
+      "name_en": "Opera",
+      "name_ar": "الأوبرا",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.225059,
+        30.041958
+      ]
+    },
+    {
+      "id": "osm_s_316633428",
+      "name_en": "Sadat",
+      "name_ar": "السادات",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.235378,
+        30.043948
+      ]
+    },
+    {
+      "id": "osm_s_316634158",
+      "name_en": "Massara",
+      "name_ar": "مسره",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.245019,
+        30.071101
+      ]
+    },
+    {
+      "id": "osm_s_316634715",
+      "name_en": "Rawd El-Farag",
+      "name_ar": "محطة مترو روض الفرج",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.245351,
+        30.080565
+      ]
+    },
+    {
+      "id": "osm_s_316634831",
+      "name_en": "Sainte Teresa",
+      "name_ar": "سانت تيريزا",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.24541,
+        30.088303
+      ]
+    },
+    {
+      "id": "osm_s_316635179",
+      "name_en": "Al-Mezallat",
+      "name_ar": "المظلات",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.246125,
+        30.104091
+      ]
+    },
+    {
+      "id": "osm_s_316636980",
+      "name_en": "Helwan",
+      "name_ar": "حلوان",
+      "mode": "metro",
+      "operator": "مترو انفاق القاهرة",
+      "fare_egp": 15,
+      "coord": [
+        31.334203,
+        29.848884
+      ]
+    },
+    {
+      "id": "osm_s_316638605",
+      "name_en": "Tora El-Asmant",
+      "name_ar": "طرة الأسمنت",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.287694,
+        29.925848
+      ]
+    },
+    {
+      "id": "osm_s_316638613",
+      "name_en": "Kozzika",
+      "name_ar": "كوتسكا",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.281707,
+        29.936151
+      ]
+    },
+    {
+      "id": "osm_s_316638736",
+      "name_en": "Thakanat El-Maadi",
+      "name_ar": "ثكنات المعادي",
+      "mode": "metro",
+      "operator": "مترو أنفاق القاهرة",
+      "fare_egp": 15,
+      "coord": [
+        31.263467,
+        29.952843
+      ]
+    },
+    {
+      "id": "osm_s_316643091",
+      "name_en": "Helmeyet Al-Zaitoun",
+      "name_ar": "حلمية الزيتون",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.3139,
+        30.114345
+      ]
+    },
+    {
+      "id": "osm_s_329978615",
+      "name_en": "Mohamed Naguib",
+      "name_ar": "محمد نجيب",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.244276,
+        30.045392
+      ]
+    },
+    {
+      "id": "osm_s_2110350259",
+      "name_en": "Hadayeq El-Maadi Metro Station",
+      "name_ar": "محطة مترو حدائق المعادى",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.250671,
+        29.970101
+      ]
+    },
+    {
+      "id": "osm_s_2181318225",
+      "name_en": "Al-Khalafawy",
+      "name_ar": "الخلفاوي",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.245437,
+        30.09779
+      ]
+    },
+    {
+      "id": "osm_s_5007646022",
+      "name_en": "Koleyet El Banat subway station",
+      "name_ar": "محطة مترو كلية البنات",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.32925,
+        30.084367
+      ]
+    },
+    {
+      "id": "osm_s_5194246947",
+      "name_en": "Dar Al-Salam Metro Station",
+      "name_ar": "محطة مترو دار السلام",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.242204,
+        29.98203
+      ]
+    },
+    {
+      "id": "osm_s_5194246950",
+      "name_en": "Al-Zahraa",
+      "name_ar": "محطة مترو الزهراء",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.231359,
+        29.995438
+      ]
+    },
+    {
+      "id": "osm_s_5194295702",
+      "name_en": "Shuhada",
+      "name_ar": "الشهداء",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.246017,
+        30.061851
+      ]
+    },
+    {
+      "id": "osm_s_5194348141",
+      "name_en": "Cairo Fairground",
+      "name_ar": "أرض المعارض",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.301148,
+        30.073329
+      ]
+    },
+    {
+      "id": "osm_s_5194348142",
+      "name_en": "Abbassia",
+      "name_ar": "العباسية",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.284089,
+        30.072786
+      ]
+    },
+    {
+      "id": "osm_s_5194348143",
+      "name_en": "Abdou Pasha",
+      "name_ar": "عبده باشا",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.276441,
+        30.065363
+      ]
+    },
+    {
+      "id": "osm_s_5194348146",
+      "name_en": "Bab el Shaaria",
+      "name_ar": "باب الشعرية",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.255875,
+        30.053711
+      ]
+    },
+    {
+      "id": "osm_s_5194348148",
+      "name_en": "Al Ahram",
+      "name_ar": "الاهرام",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.326497,
+        30.091318
+      ]
+    },
+    {
+      "id": "osm_s_5194348149",
+      "name_en": "Attaba",
+      "name_ar": "العتبة",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.246899,
+        30.05243
+      ]
+    },
+    {
+      "id": "osm_s_5194348153",
+      "name_en": "Stadium",
+      "name_ar": "الإستاد",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.317396,
+        30.072948
+      ]
+    },
+    {
+      "id": "osm_s_5218109287",
+      "name_en": "Mar Girgis",
+      "name_ar": "محطة مترو مار جرجس",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.229523,
+        30.00585
+      ]
+    },
+    {
+      "id": "osm_s_5344953908",
+      "name_en": "Hadayeq Helwan",
+      "name_ar": "حدائق حلوان",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.304067,
+        29.897187
+      ]
+    },
+    {
+      "id": "osm_s_5344953909",
+      "name_en": "Wadi Hof",
+      "name_ar": "وادي حوف",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.313404,
+        29.879438
+      ]
+    },
+    {
+      "id": "osm_s_5344953911",
+      "name_en": "Ain Helwan",
+      "name_ar": "عين حلوان",
+      "mode": "metro",
+      "operator": "مترو انفاق القاهرة",
+      "fare_egp": 15,
+      "coord": [
+        31.325007,
+        29.862659
+      ]
+    },
+    {
+      "id": "osm_s_5348846068",
+      "name_en": "Al-Maasara",
+      "name_ar": "المعصرة",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.299726,
+        29.906104
+      ]
+    },
+    {
+      "id": "osm_s_5349031066",
+      "name_en": "Al Marj",
+      "name_ar": "المرج",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.335766,
+        30.152082
+      ]
+    },
+    {
+      "id": "osm_s_5349031067",
+      "name_en": "Ezbet en Nakhl",
+      "name_ar": "محطة عزبة النخل",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.324493,
+        30.139283
+      ]
+    },
+    {
+      "id": "osm_s_5349031069",
+      "name_en": "Ain Shams",
+      "name_ar": "عين شمس",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.319075,
+        30.131038
+      ]
+    },
+    {
+      "id": "osm_s_5349031070",
+      "name_en": "El-Matareyya",
+      "name_ar": "المطرية",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.313975,
+        30.12138
+      ]
+    },
+    {
+      "id": "osm_s_5349031073",
+      "name_en": "Hadayeq Al-Zaitoun",
+      "name_ar": "حدائق الزيتون",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.309937,
+        30.105199
+      ]
+    },
+    {
+      "id": "osm_s_5349031074",
+      "name_en": "Saray Al-Qobba",
+      "name_ar": "سراي القبة",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.304749,
+        30.09807
+      ]
+    },
+    {
+      "id": "osm_s_5349031075",
+      "name_en": "Hammamat Al-Qobba",
+      "name_ar": "حمامات القبة",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.298111,
+        30.090339
+      ]
+    },
+    {
+      "id": "osm_s_5349031076",
+      "name_en": "Kobri Al-Qobba",
+      "name_ar": "كوبري القبة",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.293818,
+        30.086969
+      ]
+    },
+    {
+      "id": "osm_s_5349031077",
+      "name_en": "Manshiet Al-Sadr",
+      "name_ar": "منشية الصدر",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.287841,
+        30.082206
+      ]
+    },
+    {
+      "id": "osm_s_5349031078",
+      "name_en": "Al-Demerdash",
+      "name_ar": "الدمرداش",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.277813,
+        30.077257
+      ]
+    },
+    {
+      "id": "osm_s_5349031080",
+      "name_en": "Ghamra",
+      "name_ar": "الغمرة",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.264674,
+        30.068964
+      ]
+    },
+    {
+      "id": "osm_s_5349031081",
+      "name_en": "Nasser",
+      "name_ar": "ناصر",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.238802,
+        30.053557
+      ]
+    },
+    {
+      "id": "osm_s_5349031086",
+      "name_en": "Saad Zaghloul",
+      "name_ar": "سعد زغلول",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.238082,
+        30.036568
+      ]
+    },
+    {
+      "id": "osm_s_5349031090",
+      "name_en": "Sayyeda Zeinab",
+      "name_ar": "السيدة زينب",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.235386,
+        30.029249
+      ]
+    },
+    {
+      "id": "osm_s_5349031092",
+      "name_en": "Al-Malek Al-Saleh",
+      "name_ar": "الملك الصالح",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.231207,
+        30.017683
+      ]
+    },
+    {
+      "id": "osm_s_5349031096",
+      "name_en": "Tora El-Balad",
+      "name_ar": "طرة البلد",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.273581,
+        29.94633
+      ]
+    },
+    {
+      "id": "osm_s_5353444300",
+      "name_en": "New El-Marg",
+      "name_ar": "المرج الجديدة",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.338272,
+        30.16351
+      ]
+    },
+    {
+      "id": "osm_s_5353485467",
+      "name_en": "Orabi",
+      "name_ar": "عرابي",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.242538,
+        30.057332
+      ]
+    },
+    {
+      "id": "osm_s_7153613350",
+      "name_en": "Alf Maskan",
+      "name_ar": "مترو ألف مسكن",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.339827,
+        30.118073
+      ]
+    },
+    {
+      "id": "osm_s_7153613351",
+      "name_en": "El Shams Club",
+      "name_ar": "نادي الشمس‎",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.343972,
+        30.122306
+      ]
+    },
+    {
+      "id": "osm_s_7153613352",
+      "name_en": "Haroun",
+      "name_ar": "هارون",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.332762,
+        30.101109
+      ]
+    },
+    {
+      "id": "osm_s_7153613353",
+      "name_en": "Heliopolis",
+      "name_ar": "هليوبوليس",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.338182,
+        30.10796
+      ]
+    },
+    {
+      "id": "osm_s_9159388948",
+      "name_en": "Adly Mansour",
+      "name_ar": "عدلى منصور",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.421517,
+        30.147032
+      ]
+    },
+    {
+      "id": "osm_s_9159388949",
+      "name_en": "El Haykestep",
+      "name_ar": "الهايكستب‎",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.404849,
+        30.143883
+      ]
+    },
+    {
+      "id": "osm_s_9159388950",
+      "name_en": "Omar Ebn Elkhatab",
+      "name_ar": "عمر بن الخطاب‎",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.39448,
+        30.140408
+      ]
+    },
+    {
+      "id": "osm_s_9159388951",
+      "name_en": "Qubaa",
+      "name_ar": "قباء‎",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.384062,
+        30.13476
+      ]
+    },
+    {
+      "id": "osm_s_9159388952",
+      "name_en": "Hesham Barakat",
+      "name_ar": "هشام بركات‎",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.37309,
+        30.130965
+      ]
+    },
+    {
+      "id": "osm_s_9159388953",
+      "name_en": "El Nozha",
+      "name_ar": "النزهة‎",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.36052,
+        30.128117
+      ]
+    },
+    {
+      "id": "osm_s_9160333614",
+      "name_en": "Al-Mounib",
+      "name_ar": "المنيب",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.211967,
+        29.981137
+      ]
+    },
+    {
+      "id": "osm_s_9160395525",
+      "name_en": "Sakiat Mekki",
+      "name_ar": "ساقية مكي",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.208614,
+        29.995485
+      ]
+    },
+    {
+      "id": "osm_s_9162042095",
+      "name_en": "Cairo University",
+      "name_ar": "جامعة القاهرة",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.201203,
+        30.025994
+      ]
+    },
+    {
+      "id": "osm_s_9162042096",
+      "name_en": "Faisal",
+      "name_ar": "فيصل",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.204034,
+        30.017295
+      ]
+    },
+    {
+      "id": "osm_s_9162042097",
+      "name_en": "Giza",
+      "name_ar": "جيزة",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.207125,
+        30.01057
+      ]
+    },
+    {
+      "id": "osm_s_9164359293",
+      "name_en": "Shobra Al-Kheima",
+      "name_ar": "شبرا الخيمة",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.243493,
+        30.124093
+      ]
+    },
+    {
+      "id": "osm_s_9164359294",
+      "name_en": "Koliet El-Zeraa",
+      "name_ar": "كلية الزراعة",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.248743,
+        30.113764
+      ]
+    },
+    {
+      "id": "osm_s_9710900077",
+      "name_en": "El Geish",
+      "name_ar": "الجيش",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.267974,
+        30.062262
+      ]
+    },
+    {
+      "id": "osm_s_10099279472",
+      "name_en": "Masbero",
+      "name_ar": "ماسبيرو",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.23221,
+        30.055491
+      ]
+    },
+    {
+      "id": "osm_s_10099279485",
+      "name_en": "Safaa Hegazy",
+      "name_ar": "صفاء حجازي",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.222516,
+        30.062404
+      ]
+    },
+    {
+      "id": "osm_s_10099279487",
+      "name_en": "Kit-kat",
+      "name_ar": "الکيت کات",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.21299,
+        30.066794
+      ]
+    },
+    {
+      "id": "osm_s_11328539169",
+      "name_en": "El-Dabaa Axis Metro Station (Rod El-Farag Axis)",
+      "name_ar": "محطه مترو محور الضبعة  (محور روض الفرج)",
+      "mode": "metro",
+      "operator": "مترو القاهرة الكبرى",
+      "fare_egp": 15,
+      "coord": [
+        31.184209,
+        30.102246
+      ]
+    },
+    {
+      "id": "osm_s_11495591793",
+      "name_en": "El-Dabaa Axis Metro Station (Rod El-Farag Axis)",
+      "name_ar": "محطه مترو محور الضبعة  (محور روض الفرج)",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.184166,
+        30.101884
+      ]
+    },
+    {
+      "id": "osm_s_11495591819",
+      "name_en": "Ring Road",
+      "name_ar": "الطريق الدائري",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.199582,
+        30.096411
+      ]
+    },
+    {
+      "id": "osm_s_11495591841",
+      "name_en": "Al-Kawmeiah",
+      "name_ar": "القومية",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.20888,
+        30.093203
+      ]
+    },
+    {
+      "id": "osm_s_11495591842",
+      "name_en": "Al-Bohy",
+      "name_ar": "البوهي",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.210486,
+        30.082115
+      ]
+    },
+    {
+      "id": "osm_s_11495591853",
+      "name_en": "Imbaba",
+      "name_ar": "إمبابة",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.207561,
+        30.075949
+      ]
+    },
+    {
+      "id": "osm_s_11495611079",
+      "name_en": "Sudan",
+      "name_ar": "السودان",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.205335,
+        30.069782
+      ]
+    },
+    {
+      "id": "osm_s_11923457960",
+      "name_en": "Wadi El Nile",
+      "name_ar": "وادي النيل",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.201018,
+        30.058462
+      ]
+    },
+    {
+      "id": "osm_s_11923472283",
+      "name_en": "Gamet El Dowel",
+      "name_ar": "جامعة الدول",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.199687,
+        30.050955
+      ]
+    },
+    {
+      "id": "osm_s_11923472313",
+      "name_en": "Bulaq El-Dakroor",
+      "name_ar": "محطة مترو بولاق الدكرور",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.195503,
+        30.037544
+      ]
+    },
+    {
+      "id": "osm_s_11926706145",
+      "name_en": "Cairo University",
+      "name_ar": "جامعة القاهرة",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.20136,
+        30.0249
+      ]
+    },
+    {
+      "id": "osm_s_11926766474",
+      "name_en": "Al-Tawfikia",
+      "name_ar": "التوفيقية",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.202156,
+        30.065074
+      ]
+    },
+    {
+      "id": "osm_s_13481565286",
+      "name_en": "Giza",
+      "name_ar": "جيزة",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.205875,
+        30.011028
+      ]
+    },
+    {
+      "id": "osm_s_13481565297",
+      "name_en": "Cairo Metro Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.178191,
+        30.000699
+      ]
+    },
+    {
+      "id": "osm_s_13481577267",
+      "name_en": "Al-Malek Al-Saleh",
+      "name_ar": "الملك الصالح",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.232203,
+        30.015952
+      ]
+    },
+    {
+      "id": "osm_s_13481579124",
+      "name_en": "Cairo Metro Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.130334,
+        29.988133
+      ]
+    },
+    {
+      "id": "osm_s_13481579129",
+      "name_en": "Cairo Metro Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.08195,
+        29.989746
+      ]
+    },
+    {
+      "id": "osm_s_13484506013",
+      "name_en": "Cairo Metro Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.111875,
+        29.9912
+      ]
+    },
+    {
+      "id": "osm_s_13484506020",
+      "name_en": "Cairo Metro Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.123043,
+        29.994676
+      ]
+    },
+    {
+      "id": "osm_s_13484506021",
+      "name_en": "Cairo Metro Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.139048,
+        29.9859
+      ]
+    },
+    {
+      "id": "osm_s_13484506022",
+      "name_en": "Cairo Metro Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.150833,
+        29.990376
+      ]
+    },
+    {
+      "id": "osm_s_13484506023",
+      "name_en": "Cairo Metro Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.160035,
+        29.993839
+      ]
+    },
+    {
+      "id": "osm_s_13484506024",
+      "name_en": "Cairo Metro Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.170588,
+        29.997818
+      ]
+    },
+    {
+      "id": "osm_s_13484506025",
+      "name_en": "Cairo Metro Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.186446,
+        30.003848
+      ]
+    },
+    {
+      "id": "osm_s_13484506026",
+      "name_en": "Cairo Metro Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.194664,
+        30.006922
+      ]
+    },
+    {
+      "id": "osm_s_13484506027",
+      "name_en": "Cairo Metro Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.21433,
+        30.015407
+      ]
+    },
+    {
+      "id": "osm_s_13484506028",
+      "name_en": "الروضه",
+      "name_ar": "الروضه",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.22467,
+        30.015857
+      ]
+    },
+    {
+      "id": "osm_s_14107180933",
+      "name_en": "Helwan University",
+      "name_ar": "جامعة حلوان",
+      "mode": "metro",
+      "operator": "Cairo Metro",
+      "fare_egp": 15,
+      "coord": [
+        31.320366,
+        29.86902
+      ]
+    },
+    {
+      "id": "osm_m_7984340761",
+      "name_en": "TB2 & TB3",
+      "name_ar": "TB2 & TB3",
+      "mode": "monorail",
+      "operator": "Cairo Monorail",
+      "fare_egp": 35,
+      "coord": [
+        31.398416,
+        30.112192
+      ]
+    },
+    {
+      "id": "osm_m_7984340765",
+      "name_en": "Air Mall",
+      "name_ar": "Air Mall",
+      "mode": "monorail",
+      "operator": "Cairo Monorail",
+      "fare_egp": 35,
+      "coord": [
+        31.403078,
+        30.124868
+      ]
+    },
+    {
+      "id": "osm_m_7984340768",
+      "name_en": "Car Park",
+      "name_ar": "Car Park",
+      "mode": "monorail",
+      "operator": "Cairo Monorail",
+      "fare_egp": 35,
+      "coord": [
+        31.401375,
+        30.116466
+      ]
+    },
+    {
+      "id": "osm_m_7984340772",
+      "name_en": "TB1",
+      "name_ar": "TB1",
+      "mode": "monorail",
+      "operator": "Cairo Monorail",
+      "fare_egp": 35,
+      "coord": [
+        31.40325,
+        30.127278
+      ]
+    },
+    {
+      "id": "osm_m_8153887919",
+      "name_en": "Art and Culture City",
+      "name_ar": "مدينة الفنون والثقافة",
+      "mode": "monorail",
+      "operator": "Cairo Monorail",
+      "fare_egp": 35,
+      "coord": [
+        31.725583,
+        30.008035
+      ]
+    },
+    {
+      "id": "osm_m_8153887924",
+      "name_en": "Governmental District",
+      "name_ar": "الحي الحكومي",
+      "mode": "monorail",
+      "operator": "Cairo Monorail",
+      "fare_egp": 35,
+      "coord": [
+        31.744813,
+        30.007939
+      ]
+    },
+    {
+      "id": "osm_m_12250242530",
+      "name_en": "Misr Mosque",
+      "name_ar": "مسجد مصر",
+      "mode": "monorail",
+      "operator": "Cairo Monorail",
+      "fare_egp": 35,
+      "coord": [
+        31.750102,
+        29.99531
+      ]
+    },
+    {
+      "id": "osm_m_12250242531",
+      "name_en": "Governmental District",
+      "name_ar": "الحي الحكومي",
+      "mode": "monorail",
+      "operator": "Cairo Monorail",
+      "fare_egp": 35,
+      "coord": [
+        31.744817,
+        30.007975
+      ]
+    },
+    {
+      "id": "osm_m_12250242532",
+      "name_en": "Arts and Culture City",
+      "name_ar": "مدينة الفنون و الثقافة",
+      "mode": "monorail",
+      "operator": "Cairo Monorail",
+      "fare_egp": 35,
+      "coord": [
+        31.725585,
+        30.008073
+      ]
+    },
+    {
+      "id": "osm_m_12250337774",
+      "name_en": "Moushir Tantawi",
+      "name_ar": "المشير طنطاوي",
+      "mode": "monorail",
+      "operator": "Cairo Monorail",
+      "fare_egp": 35,
+      "coord": [
+        31.383321,
+        30.019207
+      ]
+    },
+    {
+      "id": "osm_r_271864421",
+      "name_en": "Ramses Station",
+      "name_ar": "محطة رمسيس",
+      "mode": "metro",
+      "operator": "سكك حديد مصر",
+      "fare_egp": 20,
+      "coord": [
+        31.246053,
+        30.062978
+      ]
+    },
+    {
+      "id": "osm_r_272197931",
+      "name_en": "Shobra Al-Kheima",
+      "name_ar": "شبرا الخيمة",
+      "mode": "metro",
+      "operator": "Egytian National Railways (ENR)",
+      "fare_egp": 20,
+      "coord": [
+        31.244609,
+        30.122484
+      ]
+    },
+    {
+      "id": "osm_r_316708494",
+      "name_en": "Al-Hawamdiwa",
+      "name_ar": "الحوامدية",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.270374,
+        29.894315
+      ]
+    },
+    {
+      "id": "osm_r_316877183",
+      "name_en": "Al-Farz Station",
+      "name_ar": "محطة الفرز للسكة الحديد",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.267588,
+        30.086597
+      ]
+    },
+    {
+      "id": "osm_r_324557234",
+      "name_en": "Qalyub",
+      "name_ar": "قليوب",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.225432,
+        30.179785
+      ]
+    },
+    {
+      "id": "osm_r_325776301",
+      "name_en": "Mahattat al Jabal al Asfar",
+      "name_ar": "محطة الجبل الأصفر",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.362829,
+        30.20403
+      ]
+    },
+    {
+      "id": "osm_r_768551883",
+      "name_en": "Al Khanka",
+      "name_ar": "الخانكة",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.365734,
+        30.213032
+      ]
+    },
+    {
+      "id": "osm_r_1125556316",
+      "name_en": "Manial Shiha",
+      "name_ar": "منيل شيحا",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.2381,
+        29.951801
+      ]
+    },
+    {
+      "id": "osm_r_1749540644",
+      "name_en": "Cairo Rail / LRT Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.102657,
+        30.178822
+      ]
+    },
+    {
+      "id": "osm_r_1814704159",
+      "name_en": "Cairo Rail / LRT Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.069013,
+        30.174483
+      ]
+    },
+    {
+      "id": "osm_r_2265685728",
+      "name_en": "Imbaba",
+      "name_ar": "إمبابه",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.217782,
+        30.077121
+      ]
+    },
+    {
+      "id": "osm_r_2265692735",
+      "name_en": "Bashteel",
+      "name_ar": "بشتيل",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.185093,
+        30.070986
+      ]
+    },
+    {
+      "id": "osm_r_5217365043",
+      "name_en": "Giza Suburbs",
+      "name_ar": "ضواحي الجيزة",
+      "mode": "metro",
+      "operator": "Egyptian National Railways (ENR)",
+      "fare_egp": 20,
+      "coord": [
+        31.208251,
+        30.005245
+      ]
+    },
+    {
+      "id": "osm_r_5784657560",
+      "name_en": "Al-Badrasheen",
+      "name_ar": "البدرشين",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.277442,
+        29.853671
+      ]
+    },
+    {
+      "id": "osm_r_9885200015",
+      "name_en": "Arts and Culture City",
+      "name_ar": "مدينة الفنون و الثقافة",
+      "mode": "metro",
+      "operator": "RATP Dev Mobility Cairo",
+      "fare_egp": 20,
+      "coord": [
+        31.725047,
+        30.013647
+      ]
+    },
+    {
+      "id": "osm_r_9885200016",
+      "name_en": "El-Robaiky",
+      "name_ar": "محطة الروبيكي",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.752453,
+        30.166532
+      ]
+    },
+    {
+      "id": "osm_r_9885252617",
+      "name_en": "Industrial Park",
+      "name_ar": "المنطقة الصناعية",
+      "mode": "metro",
+      "operator": "RATP Dev Mobility Cairo",
+      "fare_egp": 20,
+      "coord": [
+        31.715595,
+        30.203961
+      ]
+    },
+    {
+      "id": "osm_r_9885252627",
+      "name_en": "Badr",
+      "name_ar": "بدر",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.716019,
+        30.17519
+      ]
+    },
+    {
+      "id": "osm_r_9885252628",
+      "name_en": "Future",
+      "name_ar": "المستقبل",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.5541,
+        30.173119
+      ]
+    },
+    {
+      "id": "osm_r_9885252630",
+      "name_en": "El-Obour",
+      "name_ar": "العبور",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.48161,
+        30.162926
+      ]
+    },
+    {
+      "id": "osm_r_9885252631",
+      "name_en": "El-Shorouk",
+      "name_ar": "الشروق",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.605797,
+        30.179632
+      ]
+    },
+    {
+      "id": "osm_r_9885252634",
+      "name_en": "New Heliopolis",
+      "name_ar": "هليوبوليس الجديدة",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.652673,
+        30.183729
+      ]
+    },
+    {
+      "id": "osm_r_9885252635",
+      "name_en": "Adly Mansour",
+      "name_ar": "عدلى منصور",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.421271,
+        30.146402
+      ]
+    },
+    {
+      "id": "osm_r_10202322501",
+      "name_en": "Administrative Capital HSR Station",
+      "name_ar": "محطة العاصمة الأدارية-القطار السريع",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.716617,
+        29.88211
+      ]
+    },
+    {
+      "id": "osm_r_10570203390",
+      "name_en": "Cairo Rail / LRT Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        30.992909,
+        30.194486
+      ]
+    },
+    {
+      "id": "osm_r_10570217538",
+      "name_en": "Cairo Rail / LRT Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.025737,
+        30.169041
+      ]
+    },
+    {
+      "id": "osm_r_10570274721",
+      "name_en": "محطة قطار برطس",
+      "name_ar": "محطة قطار برطس",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.142381,
+        30.150624
+      ]
+    },
+    {
+      "id": "osm_r_10570283368",
+      "name_en": "محطه قطار أوسيم (سقيل)",
+      "name_ar": "محطه قطار أوسيم (سقيل)",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.162276,
+        30.131317
+      ]
+    },
+    {
+      "id": "osm_r_10578507410",
+      "name_en": "Cairo Rail / LRT Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.204462,
+        30.181492
+      ]
+    },
+    {
+      "id": "osm_r_10578508544",
+      "name_en": "Cairo Rail / LRT Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.138954,
+        30.195254
+      ]
+    },
+    {
+      "id": "osm_r_10578620851",
+      "name_en": "Cairo Rail / LRT Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.243547,
+        30.209839
+      ]
+    },
+    {
+      "id": "osm_r_10578824948",
+      "name_en": "Cairo Rail / LRT Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.348016,
+        30.175848
+      ]
+    },
+    {
+      "id": "osm_r_10581244167",
+      "name_en": "Cairo Rail / LRT Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.354028,
+        30.18606
+      ]
+    },
+    {
+      "id": "osm_r_11427695952",
+      "name_en": "Cairo Rail / LRT Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.687255,
+        29.958683
+      ]
+    },
+    {
+      "id": "osm_r_12205079573",
+      "name_en": "Cairo Rail / LRT Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.687353,
+        29.95868
+      ]
+    },
+    {
+      "id": "osm_r_12205083324",
+      "name_en": "Cairo Rail / LRT Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.694789,
+        29.896427
+      ]
+    },
+    {
+      "id": "osm_r_12205083325",
+      "name_en": "Cairo Rail / LRT Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.694688,
+        29.896429
+      ]
+    },
+    {
+      "id": "osm_r_12205083326",
+      "name_en": "Cairo Rail / LRT Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.715672,
+        29.979363
+      ]
+    },
+    {
+      "id": "osm_r_12205083327",
+      "name_en": "Cairo Rail / LRT Station",
+      "name_ar": "",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.715733,
+        29.979313
+      ]
+    },
+    {
+      "id": "osm_r_12213633143",
+      "name_en": "6th October HSR Station",
+      "name_ar": "القطار السريع محطة 6 أكتوبر",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        30.958317,
+        29.996462
+      ]
+    },
+    {
+      "id": "osm_r_12213673800",
+      "name_en": "October Gardens Central Station",
+      "name_ar": "محطة حدائق اكتوبر المركزية",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.117173,
+        29.872309
+      ]
+    },
+    {
+      "id": "osm_r_12250242514",
+      "name_en": "Central Business District",
+      "name_ar": "حي المال والأعمال",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.689165,
+        30.017291
+      ]
+    },
+    {
+      "id": "osm_r_12269139466",
+      "name_en": "محطة قطار الشروق",
+      "name_ar": "محطة قطار الشروق",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.623334,
+        30.181549
+      ]
+    },
+    {
+      "id": "osm_r_12799901547",
+      "name_en": "محطة الدائري",
+      "name_ar": "محطة الدائري",
+      "mode": "metro",
+      "operator": "الهيئة القومية للانفاق و مقاولون العرب",
+      "fare_egp": 20,
+      "coord": [
+        31.169781,
+        30.06287
+      ]
+    },
+    {
+      "id": "osm_r_13290620648",
+      "name_en": "محطة قطار الكوم الأحمر",
+      "name_ar": "محطة قطار الكوم الأحمر",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.184304,
+        30.108317
+      ]
+    },
+    {
+      "id": "osm_r_13716035347",
+      "name_en": "Mohamed Naguib HSR Station",
+      "name_ar": "Mohamed Naguib HSR Station",
+      "mode": "metro",
+      "operator": "Cairo Metro / LRT",
+      "fare_egp": 20,
+      "coord": [
+        31.454226,
+        29.899244
+      ]
+    },
+    {
+      "id": "osm_b_583587542",
+      "name_en": "Saqer Qoresh Bus Station",
+      "name_ar": "محطة صقر قرش",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.288532,
+        29.98539
+      ]
+    },
+    {
+      "id": "osm_b_1099710905",
+      "name_en": "High Jet",
+      "name_ar": "High Jet",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.24369,
+        30.060371
+      ]
+    },
+    {
+      "id": "osm_b_1099710910",
+      "name_en": "High Jet (Hurghada & Sharm el-Sheikh)",
+      "name_ar": "High Jet (Hurghada & Sharm el-Sheikh)",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.246946,
+        30.065029
+      ]
+    },
+    {
+      "id": "osm_b_2265685744",
+      "name_en": "Bulaq El Dakrour",
+      "name_ar": "بولاق الدكرور",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.194388,
+        30.040768
+      ]
+    },
+    {
+      "id": "osm_b_2268005945",
+      "name_en": "Arbeeyn Bus Stop",
+      "name_ar": "موقف الاربعين",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.315579,
+        30.139122
+      ]
+    },
+    {
+      "id": "osm_b_3232969796",
+      "name_en": "Turgoman Bus Station",
+      "name_ar": "موقف الترجمان",
+      "mode": "bus",
+      "operator": "East Delta, Superjet",
+      "fare_egp": 15,
+      "coord": [
+        31.238229,
+        30.058162
+      ]
+    },
+    {
+      "id": "osm_b_4357477196",
+      "name_en": "Go Bus",
+      "name_ar": "جو باص",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.301536,
+        30.058309
+      ]
+    },
+    {
+      "id": "osm_b_4472815135",
+      "name_en": "Maryotteya Canal minibus station",
+      "name_ar": "محطة حافلات الصغيرة للترعة المريوطية",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.149286,
+        29.988841
+      ]
+    },
+    {
+      "id": "osm_b_4539310991",
+      "name_en": "Athar Al Nabi Station",
+      "name_ar": "محطة أثر النبي",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.234793,
+        29.988752
+      ]
+    },
+    {
+      "id": "osm_b_4567646293",
+      "name_en": "الأمير",
+      "name_ar": "الأمير",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.311912,
+        30.163064
+      ]
+    },
+    {
+      "id": "osm_b_4674898190",
+      "name_en": "k21",
+      "name_ar": "k21",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        30.880069,
+        30.086611
+      ]
+    },
+    {
+      "id": "osm_b_4785340021",
+      "name_en": "Nadi El Sikka El Hadid",
+      "name_ar": "نادى السكه الحديد",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.304232,
+        30.059524
+      ]
+    },
+    {
+      "id": "osm_b_5070576421",
+      "name_en": "Al Mounib (Upper Egypt)",
+      "name_ar": "موقف المنيب (الصعيد)",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.213937,
+        29.986404
+      ]
+    },
+    {
+      "id": "osm_b_5105685779",
+      "name_en": "Elrshah bus station",
+      "name_ar": "محطة اتوبيس الرشاح",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.298142,
+        30.126029
+      ]
+    },
+    {
+      "id": "osm_b_5105686332",
+      "name_en": "سوق الخميس",
+      "name_ar": "سوق الخميس",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.302847,
+        30.119991
+      ]
+    },
+    {
+      "id": "osm_b_5164576121",
+      "name_en": "alasher bus station",
+      "name_ar": "موقف العاشر",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.41775,
+        30.147963
+      ]
+    },
+    {
+      "id": "osm_b_5197081722",
+      "name_en": "1",
+      "name_ar": "1",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.219646,
+        30.148843
+      ]
+    },
+    {
+      "id": "osm_b_5265581821",
+      "name_en": "Future",
+      "name_ar": "المستقبل",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.562799,
+        30.160512
+      ]
+    },
+    {
+      "id": "osm_b_5291320758",
+      "name_en": "Egyptian Airport",
+      "name_ar": "Egyptian Airport",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.394696,
+        30.111688
+      ]
+    },
+    {
+      "id": "osm_b_5394515621",
+      "name_en": "Go Bus Giza Station",
+      "name_ar": "Go Bus Giza Station",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.214809,
+        30.018166
+      ]
+    },
+    {
+      "id": "osm_b_5784653139",
+      "name_en": "High Jet (Hurghada & Sharm el-Sheikh)",
+      "name_ar": "High Jet (Hurghada & Sharm el-Sheikh)",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.301586,
+        30.05825
+      ]
+    },
+    {
+      "id": "osm_b_6340753685",
+      "name_en": "موقف السلام الجديد",
+      "name_ar": "موقف السلام الجديد",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.408343,
+        30.15326
+      ]
+    },
+    {
+      "id": "osm_b_7020643007",
+      "name_en": "King Khafre",
+      "name_ar": "King Khafre",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.132877,
+        29.976835
+      ]
+    },
+    {
+      "id": "osm_b_7027687285",
+      "name_en": "AUC Terminal",
+      "name_ar": "محطة الجامعة الأمريكية",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.50272,
+        30.013222
+      ]
+    },
+    {
+      "id": "osm_b_7034033785",
+      "name_en": "Nahda Square",
+      "name_ar": "Nahda Square",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.216341,
+        30.028217
+      ]
+    },
+    {
+      "id": "osm_b_7235729887",
+      "name_en": "سلم السلام",
+      "name_ar": "سلم السلام",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.408267,
+        30.155406
+      ]
+    },
+    {
+      "id": "osm_b_7264909244",
+      "name_en": "King Khufu",
+      "name_ar": "King Khufu",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.13491,
+        29.981099
+      ]
+    },
+    {
+      "id": "osm_b_8167396339",
+      "name_en": "موقف السلام",
+      "name_ar": "موقف السلام",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.408369,
+        30.155056
+      ]
+    },
+    {
+      "id": "osm_b_8329475730",
+      "name_en": "Métro/tramway to City center (Ataba)",
+      "name_ar": "Métro/tramway to City center (Ataba)",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.420908,
+        30.147467
+      ]
+    },
+    {
+      "id": "osm_b_8329476517",
+      "name_en": "Métro Ataba",
+      "name_ar": "Métro Ataba",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.248611,
+        30.053626
+      ]
+    },
+    {
+      "id": "osm_b_8829658217",
+      "name_en": "West midle delta",
+      "name_ar": "West midle delta",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.233891,
+        30.050764
+      ]
+    },
+    {
+      "id": "osm_b_9788704498",
+      "name_en": "شركة النقل العربى (سوبر جيت)",
+      "name_ar": "شركة النقل العربى (سوبر جيت)",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.213935,
+        30.017769
+      ]
+    },
+    {
+      "id": "osm_b_11393655863",
+      "name_en": "Sphinx",
+      "name_ar": "Sphinx",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.140213,
+        29.975483
+      ]
+    },
+    {
+      "id": "osm_b_11410733472",
+      "name_en": "ميان ال290 فدان",
+      "name_ar": "ميان ال290 فدان",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.417065,
+        29.858547
+      ]
+    },
+    {
+      "id": "osm_b_12346009077",
+      "name_en": "Mwasalat Misr Bus October Terminal",
+      "name_ar": "محطة أتوبيسات مواصلات مصر أكتوبر",
+      "mode": "bus",
+      "operator": "مواصلات مصر",
+      "fare_egp": 15,
+      "coord": [
+        30.96596,
+        29.965866
+      ]
+    },
+    {
+      "id": "osm_b_13326437802",
+      "name_en": "Al Mounib Bus Station (Al Ayat)",
+      "name_ar": "موقف المنيب (العياط)",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.209963,
+        29.986559
+      ]
+    },
+    {
+      "id": "osm_b_13330223903",
+      "name_en": "minibuses",
+      "name_ar": "minibuses",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.241604,
+        29.850561
+      ]
+    },
+    {
+      "id": "osm_b_13330232101",
+      "name_en": "minibuses",
+      "name_ar": "minibuses",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.219785,
+        29.891769
+      ]
+    },
+    {
+      "id": "osm_b_13336039902",
+      "name_en": "minibuses",
+      "name_ar": "minibuses",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.165917,
+        29.934877
+      ]
+    },
+    {
+      "id": "osm_b_13439398211",
+      "name_en": "King Menkaure",
+      "name_ar": "King Menkaure",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.125337,
+        29.976201
+      ]
+    },
+    {
+      "id": "osm_b_13665150701",
+      "name_en": "Giza train station",
+      "name_ar": "Giza train station",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.208,
+        30.009247
+      ]
+    },
+    {
+      "id": "osm_b_13764358788",
+      "name_en": "Adly Mansour BRT (eastbound)",
+      "name_ar": "Adly Mansour BRT (eastbound)",
+      "mode": "bus",
+      "operator": "BRT",
+      "fare_egp": 15,
+      "coord": [
+        31.418263,
+        30.149155
+      ]
+    },
+    {
+      "id": "osm_b_13764384338",
+      "name_en": "El-Mosher Tantawy BRT",
+      "name_ar": "El-Mosher Tantawy BRT",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.400594,
+        30.014777
+      ]
+    },
+    {
+      "id": "osm_b_13980177451",
+      "name_en": "موقف ميكروباص(حصري/هايبر/مول العرب)",
+      "name_ar": "موقف ميكروباص(حصري/هايبر/مول العرب)",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.190766,
+        30.059309
+      ]
+    },
+    {
+      "id": "osm_b_14084430757",
+      "name_en": "Suzuki",
+      "name_ar": "موقف سوزوكي",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.414976,
+        30.053632
+      ]
+    },
+    {
+      "id": "osm_b_14084549504",
+      "name_en": "Suzuki",
+      "name_ar": "موقف سوزوكي",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.475182,
+        30.025901
+      ]
+    },
+    {
+      "id": "osm_b_14089635802",
+      "name_en": "معصره ــ دواجن",
+      "name_ar": "معصره ــ دواجن",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.332664,
+        29.847496
+      ]
+    },
+    {
+      "id": "osm_b_14097030297",
+      "name_en": "Ahmed Helmi",
+      "name_ar": "موقف احمد حلمي",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.245998,
+        30.064609
+      ]
+    },
+    {
+      "id": "osm_b_14097348974",
+      "name_en": "Ramses Service Complex",
+      "name_ar": "مجمع رمسيس الخدمي",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.243789,
+        30.061617
+      ]
+    },
+    {
+      "id": "osm_b_14097786341",
+      "name_en": "Al Mo'asasa",
+      "name_ar": "موقف المؤسسة",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.245095,
+        30.121394
+      ]
+    },
+    {
+      "id": "osm_b_14099038156",
+      "name_en": "Tersa",
+      "name_ar": "موقف ترسا",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.211722,
+        30.036007
+      ]
+    },
+    {
+      "id": "osm_b_14106859487",
+      "name_en": "Alf Maskan Public Transportation Terminal Complex",
+      "name_ar": "مجمع مواقف النقل الجماعي الف مسكن",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.342583,
+        30.12081
+      ]
+    },
+    {
+      "id": "osm_b_14124974152",
+      "name_en": "موقف ١٢٥ زهراء مدينه نصر",
+      "name_ar": "موقف ١٢٥ زهراء مدينه نصر",
+      "mode": "bus",
+      "operator": "شركه اللوتس للنقل الجماعي",
+      "fare_egp": 15,
+      "coord": [
+        31.401645,
+        30.05192
+      ]
+    },
+    {
+      "id": "osm_b_14127998448",
+      "name_en": "28 Bus Station",
+      "name_ar": "موقف 28",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.133328,
+        29.990904
+      ]
+    },
+    {
+      "id": "osm_b_14128347162",
+      "name_en": "Al Mounib (Al Tagamoa al Khames)",
+      "name_ar": "موقف المنيب (التجمع الخامس)",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.213733,
+        29.985401
+      ]
+    },
+    {
+      "id": "osm_b_14128561729",
+      "name_en": "Al Mounib (Governorates)",
+      "name_ar": "موقف المنيب (محافظات)",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.211655,
+        29.982761
+      ]
+    },
+    {
+      "id": "osm_b_14128596408",
+      "name_en": "Al Mounib (Shabramant and Abu al Nomros)",
+      "name_ar": "موقف المنيب (شبرامنت وابو النمرس)",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.21103,
+        29.980784
+      ]
+    },
+    {
+      "id": "osm_b_14128640849",
+      "name_en": "Al Mounib",
+      "name_ar": "موقف المنيب",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.212625,
+        29.983803
+      ]
+    },
+    {
+      "id": "osm_b_14167896603",
+      "name_en": "موقف ميكروباصات",
+      "name_ar": "موقف ميكروباصات",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.141922,
+        30.01078
+      ]
+    },
+    {
+      "id": "osm_b_14184084759",
+      "name_en": "Cairo - Alexandria Desert Road",
+      "name_ar": "موقف طريق القاهرة الاسكندرية الصحراوي",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.052788,
+        30.048038
+      ]
+    },
+    {
+      "id": "osm_b_14184579078",
+      "name_en": "موقف ميكروباصات",
+      "name_ar": "موقف ميكروباصات",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.052084,
+        30.04615
+      ]
+    },
+    {
+      "id": "osm_b_14201317421",
+      "name_en": "Minibuses To Mashal/pyramids",
+      "name_ar": "Minibuses To Mashal/pyramids",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.215266,
+        29.988618
+      ]
+    },
+    {
+      "id": "osm_b_14201317431",
+      "name_en": "Minibus Station",
+      "name_ar": "Minibus Station",
+      "mode": "bus",
+      "operator": "CTA / Mwasalat / Microbus Hub",
+      "fare_egp": 15,
+      "coord": [
+        31.283661,
+        29.991991
+      ]
+    }
+  ],
+  "hydration_pois": [
+    {
+      "id": "osm_w_2207984640",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.260718,
+        29.958851
+      ]
+    },
+    {
+      "id": "osm_w_5735366721",
+      "name_en": "فروت ستار",
+      "name_ar": "فروت ستار",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.375791,
+        30.100981
+      ]
+    },
+    {
+      "id": "osm_w_11225519820",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.260722,
+        29.955287
+      ]
+    },
+    {
+      "id": "osm_w_11225519821",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.260065,
+        29.956364
+      ]
+    },
+    {
+      "id": "osm_w_11225519825",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.267237,
+        29.955286
+      ]
+    },
+    {
+      "id": "osm_w_11225519826",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.268327,
+        29.95614
+      ]
+    },
+    {
+      "id": "osm_w_11225519834",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.27135,
+        29.960418
+      ]
+    },
+    {
+      "id": "osm_w_11225521444",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.268649,
+        29.964411
+      ]
+    },
+    {
+      "id": "osm_w_11225521445",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.26825,
+        29.962174
+      ]
+    },
+    {
+      "id": "osm_w_11440559351",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.266175,
+        29.953239
+      ]
+    },
+    {
+      "id": "osm_w_11469056426",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.259092,
+        29.957901
+      ]
+    },
+    {
+      "id": "osm_w_12312216501",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.231112,
+        30.035666
+      ]
+    },
+    {
+      "id": "osm_w_12544193665",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.330745,
+        29.959823
+      ]
+    },
+    {
+      "id": "osm_w_12824181166",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.260806,
+        29.956699
+      ]
+    },
+    {
+      "id": "osm_w_13034683258",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.218129,
+        30.02786
+      ]
+    },
+    {
+      "id": "osm_w_13034683259",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.218118,
+        30.027763
+      ]
+    },
+    {
+      "id": "osm_w_13034683260",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.224923,
+        30.013837
+      ]
+    },
+    {
+      "id": "osm_w_13034683261",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.222807,
+        30.010961
+      ]
+    },
+    {
+      "id": "osm_w_13034683262",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.212672,
+        30.032092
+      ]
+    },
+    {
+      "id": "osm_w_13039856631",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.22733,
+        30.015141
+      ]
+    },
+    {
+      "id": "osm_w_13039856632",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.229857,
+        30.015724
+      ]
+    },
+    {
+      "id": "osm_w_13057345433",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.275948,
+        29.961494
+      ]
+    },
+    {
+      "id": "osm_w_13074502086",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.71548,
+        30.216158
+      ]
+    },
+    {
+      "id": "osm_w_13074502087",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.715552,
+        30.215901
+      ]
+    },
+    {
+      "id": "osm_w_13092291444",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.215138,
+        30.016788
+      ]
+    },
+    {
+      "id": "osm_w_13115988037",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.336365,
+        29.852913
+      ]
+    },
+    {
+      "id": "osm_w_13119302907",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.211372,
+        30.036549
+      ]
+    },
+    {
+      "id": "osm_w_13119302908",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.225617,
+        30.014507
+      ]
+    },
+    {
+      "id": "osm_w_13119302909",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.224834,
+        30.017334
+      ]
+    },
+    {
+      "id": "osm_w_13119302910",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.224957,
+        30.018009
+      ]
+    },
+    {
+      "id": "osm_w_13119302911",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.225309,
+        30.020325
+      ]
+    },
+    {
+      "id": "osm_w_13119302914",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.229329,
+        30.023535
+      ]
+    },
+    {
+      "id": "osm_w_13124888650",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.224691,
+        30.013305
+      ]
+    },
+    {
+      "id": "osm_w_13124888651",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.224822,
+        30.01298
+      ]
+    },
+    {
+      "id": "osm_w_13124888652",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.223226,
+        30.013141
+      ]
+    },
+    {
+      "id": "osm_w_13135641819",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.342503,
+        29.858643
+      ]
+    },
+    {
+      "id": "osm_w_13136415863",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.27373,
+        29.959894
+      ]
+    },
+    {
+      "id": "osm_w_13136446362",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.272622,
+        29.959866
+      ]
+    },
+    {
+      "id": "osm_w_13152544197",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.336992,
+        29.85431
+      ]
+    },
+    {
+      "id": "osm_w_13152563291",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.336445,
+        29.849515
+      ]
+    },
+    {
+      "id": "osm_w_13165579274",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.245881,
+        30.045497
+      ]
+    },
+    {
+      "id": "osm_w_13165579275",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.246175,
+        30.045535
+      ]
+    },
+    {
+      "id": "osm_w_13175069832",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.269882,
+        29.966093
+      ]
+    },
+    {
+      "id": "osm_w_13182026847",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.225609,
+        30.012387
+      ]
+    },
+    {
+      "id": "osm_w_13182026848",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.228848,
+        30.01572
+      ]
+    },
+    {
+      "id": "osm_w_13184998604",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.234451,
+        29.975872
+      ]
+    },
+    {
+      "id": "osm_w_13186118566",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.277152,
+        29.960325
+      ]
+    },
+    {
+      "id": "osm_w_13186121392",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.270878,
+        29.959266
+      ]
+    },
+    {
+      "id": "osm_w_13186694408",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.22582,
+        30.012989
+      ]
+    },
+    {
+      "id": "osm_w_13188409755",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.336977,
+        29.852531
+      ]
+    },
+    {
+      "id": "osm_w_13188826212",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.276866,
+        29.960836
+      ]
+    },
+    {
+      "id": "osm_w_13190533833",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.226539,
+        30.017586
+      ]
+    },
+    {
+      "id": "osm_w_13190533838",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.225645,
+        30.018592
+      ]
+    },
+    {
+      "id": "osm_w_13190533841",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.226069,
+        30.018409
+      ]
+    },
+    {
+      "id": "osm_w_13190551446",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        30.970698,
+        29.969749
+      ]
+    },
+    {
+      "id": "osm_w_13190587653",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        30.966231,
+        29.9723
+      ]
+    },
+    {
+      "id": "osm_w_13196104992",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.259399,
+        29.957155
+      ]
+    },
+    {
+      "id": "osm_w_13197403913",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.082772,
+        29.861855
+      ]
+    },
+    {
+      "id": "osm_w_13200473780",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.257814,
+        29.95651
+      ]
+    },
+    {
+      "id": "osm_w_13205457378",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.211103,
+        30.015205
+      ]
+    },
+    {
+      "id": "osm_w_13230481216",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.235023,
+        30.040147
+      ]
+    },
+    {
+      "id": "osm_w_13240702553",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.215921,
+        30.033738
+      ]
+    },
+    {
+      "id": "osm_w_13268876565",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.214533,
+        30.032807
+      ]
+    },
+    {
+      "id": "osm_w_13268876566",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.214091,
+        30.032765
+      ]
+    },
+    {
+      "id": "osm_w_13305548490",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.254811,
+        30.036745
+      ]
+    },
+    {
+      "id": "osm_w_13305667105",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        30.989411,
+        30.044166
+      ]
+    },
+    {
+      "id": "osm_w_13333721470",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.256495,
+        29.957855
+      ]
+    },
+    {
+      "id": "osm_w_13426869430",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.223143,
+        30.014433
+      ]
+    },
+    {
+      "id": "osm_w_13449109731",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.122428,
+        29.99363
+      ]
+    },
+    {
+      "id": "osm_w_13542022235",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.408425,
+        30.014205
+      ]
+    },
+    {
+      "id": "osm_w_13565645489",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.197206,
+        30.038449
+      ]
+    },
+    {
+      "id": "osm_w_13565645490",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.197102,
+        30.038745
+      ]
+    },
+    {
+      "id": "osm_w_13673218371",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.22382,
+        30.011475
+      ]
+    },
+    {
+      "id": "osm_w_13673218372",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.227082,
+        30.028172
+      ]
+    },
+    {
+      "id": "osm_w_13673218373",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.215166,
+        30.031084
+      ]
+    },
+    {
+      "id": "osm_w_13673218380",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.211684,
+        30.034081
+      ]
+    },
+    {
+      "id": "osm_w_13762120226",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.231082,
+        30.016855
+      ]
+    },
+    {
+      "id": "osm_w_13762120227",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.244512,
+        30.045103
+      ]
+    },
+    {
+      "id": "osm_w_13902043090",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.480047,
+        29.961185
+      ]
+    },
+    {
+      "id": "osm_w_13905975976",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.318687,
+        30.070478
+      ]
+    },
+    {
+      "id": "osm_w_13905975977",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.318577,
+        30.070627
+      ]
+    },
+    {
+      "id": "osm_w_13905975978",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.318009,
+        30.071724
+      ]
+    },
+    {
+      "id": "osm_w_13905975995",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.241819,
+        30.044515
+      ]
+    },
+    {
+      "id": "osm_w_13905981916",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.263587,
+        30.023169
+      ]
+    },
+    {
+      "id": "osm_w_13905981933",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.214587,
+        29.987492
+      ]
+    },
+    {
+      "id": "osm_w_13905981934",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.223974,
+        30.01387
+      ]
+    },
+    {
+      "id": "osm_w_13905981935",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.211734,
+        30.019937
+      ]
+    },
+    {
+      "id": "osm_w_13905981940",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.213791,
+        30.036189
+      ]
+    },
+    {
+      "id": "osm_w_13913823525",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.252047,
+        29.95646
+      ]
+    },
+    {
+      "id": "osm_w_13914003929",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.247644,
+        29.960765
+      ]
+    },
+    {
+      "id": "osm_w_13927941626",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.336596,
+        29.853971
+      ]
+    },
+    {
+      "id": "osm_w_13936503227",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.226307,
+        30.014247
+      ]
+    },
+    {
+      "id": "osm_w_13936503228",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.224977,
+        30.011569
+      ]
+    },
+    {
+      "id": "osm_w_13936503233",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.243256,
+        30.055009
+      ]
+    },
+    {
+      "id": "osm_w_13977557091",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.225132,
+        30.013492
+      ]
+    },
+    {
+      "id": "osm_w_14014288436",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.276199,
+        29.963901
+      ]
+    },
+    {
+      "id": "osm_w_14048305262",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.242907,
+        30.056607
+      ]
+    },
+    {
+      "id": "osm_w_14052243257",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.043371,
+        29.920158
+      ]
+    },
+    {
+      "id": "osm_w_14065911939",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.26034,
+        29.957307
+      ]
+    },
+    {
+      "id": "osm_w_14070529194",
+      "name_en": "The Sabil Building",
+      "name_ar": "مبنى السبيل",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.75481,
+        30.003054
+      ]
+    },
+    {
+      "id": "osm_w_14082151912",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.259797,
+        29.959427
+      ]
+    },
+    {
+      "id": "osm_w_14096025303",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.258042,
+        29.957269
+      ]
+    },
+    {
+      "id": "osm_w_14097660931",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        30.965214,
+        29.970722
+      ]
+    },
+    {
+      "id": "osm_w_14102945234",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.282186,
+        29.974705
+      ]
+    },
+    {
+      "id": "osm_w_14102954797",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.202799,
+        30.041451
+      ]
+    },
+    {
+      "id": "osm_w_14115699424",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.256435,
+        29.957258
+      ]
+    },
+    {
+      "id": "osm_w_14136897796",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.271659,
+        29.964624
+      ]
+    },
+    {
+      "id": "osm_w_14136909503",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.230106,
+        29.984345
+      ]
+    },
+    {
+      "id": "osm_w_14138794933",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.321504,
+        30.094613
+      ]
+    },
+    {
+      "id": "osm_w_14142798570",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.209158,
+        30.037641
+      ]
+    },
+    {
+      "id": "osm_w_14159808648",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.269324,
+        29.96414
+      ]
+    },
+    {
+      "id": "osm_w_14170869464",
+      "name_en": "مياه شرب",
+      "name_ar": "مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.136972,
+        29.990759
+      ]
+    },
+    {
+      "id": "osm_w_14197341600",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.230178,
+        30.017448
+      ]
+    },
+    {
+      "id": "osm_w_14197354801",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.230591,
+        30.017332
+      ]
+    },
+    {
+      "id": "osm_w_14197354802",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.230904,
+        30.017374
+      ]
+    },
+    {
+      "id": "osm_w_14197354804",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.223643,
+        30.02569
+      ]
+    },
+    {
+      "id": "osm_w_14197354805",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.224462,
+        30.025668
+      ]
+    },
+    {
+      "id": "osm_w_14197354806",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.224957,
+        30.012127
+      ]
+    },
+    {
+      "id": "osm_w_14203180865",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.252723,
+        29.959227
+      ]
+    },
+    {
+      "id": "osm_w_14203399555",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.198426,
+        30.037936
+      ]
+    },
+    {
+      "id": "osm_w_14213435926",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.200387,
+        30.041705
+      ]
+    },
+    {
+      "id": "osm_w_14268625688",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.222843,
+        30.0134
+      ]
+    },
+    {
+      "id": "osm_w_14268625689",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.230536,
+        30.01608
+      ]
+    },
+    {
+      "id": "osm_w_14268625690",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.229462,
+        30.018661
+      ]
+    },
+    {
+      "id": "osm_w_14268625691",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.225694,
+        30.025405
+      ]
+    },
+    {
+      "id": "osm_w_14268625692",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.29936,
+        30.010535
+      ]
+    },
+    {
+      "id": "osm_w_14268816919",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.297474,
+        30.010133
+      ]
+    },
+    {
+      "id": "osm_w_14271332075",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.255195,
+        30.032829
+      ]
+    },
+    {
+      "id": "osm_w_14271332076",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.255301,
+        30.033342
+      ]
+    },
+    {
+      "id": "osm_w_14271332077",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.255334,
+        30.033414
+      ]
+    },
+    {
+      "id": "osm_w_14271332081",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.25553,
+        30.033664
+      ]
+    },
+    {
+      "id": "osm_w_14271332082",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.25572,
+        30.033922
+      ]
+    },
+    {
+      "id": "osm_w_14271332083",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.255815,
+        30.034253
+      ]
+    },
+    {
+      "id": "osm_w_14271332084",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.255535,
+        30.035005
+      ]
+    },
+    {
+      "id": "osm_w_14271332085",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.255197,
+        30.035993
+      ]
+    },
+    {
+      "id": "osm_w_14377858543",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        30.987169,
+        30.044239
+      ]
+    },
+    {
+      "id": "osm_w_14377858547",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.251834,
+        30.044048
+      ]
+    },
+    {
+      "id": "osm_w_14377858552",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.254445,
+        30.037941
+      ]
+    },
+    {
+      "id": "osm_w_14377858553",
+      "name_en": "Public Drinking Fountain / Sabil",
+      "name_ar": "سبيل مياه شرب",
+      "poi_type": "drinking_fountain",
+      "is_free": true,
+      "coord": [
+        31.223452,
+        30.02437
+      ]
+    }
+  ],
+  "parking_bays": [
+    {
+      "id": "osm_p_6031471056",
+      "name_en": "M.Saleh",
+      "name_ar": "M.Saleh",
+      "capacity": 60,
+      "is_park_and_ride": false,
+      "near_station": "New Cairo Corridor",
+      "hourly_egp": 15,
+      "coord": [
+        31.473036,
+        30.039201
+      ]
+    }
+  ]
+}

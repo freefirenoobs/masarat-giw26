@@ -125,3 +125,31 @@ def test_map_layers_shadow_only_and_vector_tile_endpoint():
 
     tile_r = client.get("/api/v1/tiles/buildings/15/19245/13520.pbf")
     assert tile_r.status_code in (200, 204)
+
+
+def test_google_maps_search_and_smart_modes():
+    s = client.get("/api/v1/geocode/search?q=GUC")
+    assert s.status_code == 200
+    assert len(s.json()["results"]) >= 1
+
+    ebike = client.post("/api/v1/route/plan", json={
+        "origin": [31.4415, 29.9868],
+        "destination": [31.4488, 30.0025],
+        "preference": "shaded",
+        "activity": "ebike",
+        "hour": 14.0,
+    }).json()
+    assert ebike["activity"] == "ebike"
+    assert len(ebike["mode_recommendations"]) >= 5
+    assert any(m["recommended"] for m in ebike["mode_recommendations"])
+
+    runner = client.post("/api/v1/route/plan", json={
+        "origin": [31.4415, 29.9868],
+        "destination": [31.4342, 29.9935],
+        "preference": "clean_air",
+        "activity": "run",
+        "hour": 17.5,
+        "runner_settings": {"goal": "tempo", "avoid_traffic": True, "prefer_shade": True, "hydration_interval_km": 1.5},
+    }).json()
+    assert runner["runner_summary"]["goal"] == "tempo"
+    assert runner["runner_summary"]["est_hydration_ml"] > 0

@@ -1,11 +1,27 @@
 export type RoutePreference = "shaded" | "fastest" | "clean_air" | "multimodal";
-export type ActivityType = "walk" | "brisk_walk" | "run" | "escooter";
+export type ActivityType = "auto" | "walk" | "brisk_walk" | "run" | "ebike" | "escooter" | "car";
 export type BasemapMode = "dark" | "street" | "satellite";
+export type RunnerGoal = "easy_jog" | "tempo" | "intervals" | "cool_recovery";
+
+export interface RunnerSettings {
+  goal: RunnerGoal;
+  avoid_traffic: boolean;
+  prefer_shade: boolean;
+  hydration_interval_km: number;
+}
+
+export interface SearchPlace {
+  name: string;
+  subtitle: string;
+  coord: [number, number];
+  source?: string;
+}
 
 export interface HealthResponse {
   status: string;
   project: string;
   buildings_source: string;
+  transit_source?: string;
   buildings_loaded: number;
   greater_cairo_tiles_ready?: boolean;
   greater_cairo_stats?: {
@@ -26,10 +42,33 @@ export interface PresetPoint {
   coord: [number, number];
 }
 
+export interface ModeRecommendation {
+  mode: string;
+  label: string;
+  duration_min: number;
+  est_egp: number;
+  calories_kcal: number;
+  co2_saved_g: number;
+  recommended: boolean;
+  reason: string;
+}
+
 export interface RouteResponse {
   preference: RoutePreference;
   activity: ActivityType;
   hour: number;
+  real_road_routing?: boolean;
+  recommended_mode?: string;
+  mode_recommendations?: ModeRecommendation[];
+  runner_summary?: {
+    goal: RunnerGoal;
+    goal_label: string;
+    pace_min_per_km: number;
+    est_hydration_ml: number;
+    hydration_stops_needed: number;
+    avoid_traffic: boolean;
+    prefer_shade: boolean;
+  } | null;
   recommendation_banner: string;
   total_distance_km: number;
   active_distance_km: number;

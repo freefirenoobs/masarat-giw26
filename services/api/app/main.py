@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import urllib.parse
+import urllib.request
 from pathlib import Path
-from typing import List, Literal, Tuple
+from typing import Dict, List, Literal, Optional, Tuple
 
 from fastapi import FastAPI, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,17 +21,43 @@ from pydantic import BaseModel, Field
 from .routing_engine import plan_route
 from .shaded_parking import rank_shaded_parking
 from .siting_b2b import compute_siting_recommendations
-from .solar_engine import cast_building_shadow, solar_position
+from .solar_engine import cast_building_shadow, haversine_m, solar_position
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
 SEED_PATH = ROOT_DIR / "spatial" / "outputs" / "seed_east_cairo.json"
+TRANSIT_POIS_PATH = ROOT_DIR / "spatial" / "outputs" / "cairo_transit_pois.json"
 CLIPPED_BUILDINGS_PATH = ROOT_DIR / "spatial" / "outputs" / "zone_a_buildings.geojson"
 MBTILES_PATH = ROOT_DIR / "spatial" / "outputs" / "greater_cairo_buildings.mbtiles"
 STATS_PATH = ROOT_DIR / "spatial" / "outputs" / "greater_cairo_stats.json"
 
+# Instant Greater Cairo landmark gazetteer (zero-latency fallback & boost for Google-Maps search)
+CAIRO_GAZETTEER: List[Dict[str, object]] = [
+    {"name": "GUC — German University in Cairo (Fifth Settlement)", "subtitle": "University • New Cairo", "coord": [31.4415, 29.9868]},
+    {"name": "GIU — German International University (New Capital)", "subtitle": "University • NAC", "coord": [31.7180, 30.0095]},
+    {"name": "AUC — American University in Cairo (New Cairo)", "subtitle": "University • Fifth Settlement", "coord": [31.4997, 30.0195]},
+    {"name": "Point 90 Mall & East Nile Monorail Station", "subtitle": "Mall & Monorail • New Cairo", "coord": [31.4945, 30.0206]},
+    {"name": "Cairo Festival City Mall (CFC)", "subtitle": "Mall • Fifth Settlement", "coord": [31.4080, 30.0285]},
+    {"name": "Downtown Katameya Mall", "subtitle": "Commercial • New Cairo", "coord": [31.4165, 30.0175]},
+    {"name": "Arabella Plaza (West Arabella)", "subtitle": "Commercial • Fifth Settlement", "coord": [31.4342, 29.9935]},
+    {"name": "Concord Plaza (South Teseen)", "subtitle": "Commercial & Rabbit Hub • New Cairo", "coord": [31.4840, 30.0235]},
+    {"name": "South Teseen Microbus & Bus Hub", "subtitle": "Transit Hub • New Cairo", "coord": [31.4488, 30.0025]},
+    {"name": "Al Rehab City Mall / Gate 6", "subtitle": "Residential • New Cairo", "coord": [31.4912, 30.0604]},
+    {"name": "Madinaty Open Air Mall", "subtitle": "Commercial • East Cairo", "coord": [31.6440, 30.0888]},
+    {"name": "Mostakbal City (Midar Gate)", "subtitle": "Smart City • East Cairo", "coord": [31.6150, 30.0280]},
+    {"name": "Tahrir Square / Sadat Metro Station", "subtitle": "Downtown Cairo • Metro Lines 1 & 2", "coord": [31.2357, 30.0444]},
+    {"name": "Cairo Tower & Zamalek Gezira", "subtitle": "Landmark • Zamalek", "coord": [31.2243, 30.0459]},
+    {"name": "Citystars Mall (Nasr City)", "subtitle": "Mall • Nasr City", "coord": [31.3458, 30.0729]},
+    {"name": "Cairo International Airport (Terminal 3)", "subtitle": "Airport • Heliopolis", "coord": [31.4056, 30.1119]},
+    {"name": "Cairo Stadium Metro Line 3 & Monorail Transfer", "subtitle": "Metro & Monorail • Nasr City", "coord": [31.3175, 30.0728]},
+    {"name": "Maadi Road 9 / Degla", "subtitle": "District • Maadi", "coord": [31.2589, 29.9602]},
+    {"name": "Giza Pyramids Plateau / Great Pyramid", "subtitle": "Landmark • Giza", "coord": [31.1342, 29.9792]},
+    {"name": "Mall of Egypt (6th of October)", "subtitle": "Mall • West Cairo", "coord": [31.0169, 29.9721]},
+    {"name": "Iconic Tower CBD (New Administrative Capital)", "subtitle": "Landmark • NAC", "coord": [31.7418, 30.0074]},
+]
+
 
 def _extract_geojson_buildings(path: Path, max_features: int = 2500) -> List[dict]:
-    """Parse Role 5's clipped GlobalBuildingAtlas GeoJSON into normalized building dicts."""
+    """Parse clipped building GeoJSON into normalized building dicts."""
     raw = json.loads(path.read_text(encoding="utf-8"))
     out: List[dict] = []
     for idx, feat in enumerate(raw.get("features", [])[:max_features]):
@@ -58,8 +86,35 @@ def _extract_geojson_buildings(path: Path, max_features: int = 2500) -> List[dic
     return out
 
 
+def _merge_unique_pois(base: List[dict], extra: List[dict], min_sep_m: float = 80.0) -> List[dict]:
+    merged = list(base)
+    for item in extra:
+        c = item.get("coord")
+        if not c or len(c) != 2:
+            continue
+        if any(haversine_m((c[0], c[1]), (m["coord"][0], m["coord"][1])) < min_sep_m for m in merged):
+            continue
+        merged.append(item)
+    return merged
+
+
 def load_dataset(clipped_path: Path = CLIPPED_BUILDINGS_PATH) -> dict:
     data = json.loads(SEED_PATH.read_text(encoding="utf-8"))
+    if TRANSIT_POIS_PATH.exists():
+        try:
+            osm_pois = json.loads(TRANSIT_POIS_PATH.read_text(encoding="utf-8"))
+            data["transit_stops"] = _merge_unique_pois(
+                data.get("transit_stops", []), osm_pois.get("transit_stops", []), min_sep_m=90.0
+            )
+            data["hydration_pois"] = _merge_unique_pois(
+                data.get("hydration_pois", []), osm_pois.get("hydration_pois", []), min_sep_m=50.0
+            )
+            data["transit_source"] = osm_pois.get("source", "OpenStreetMap + Verified East Cairo Seed")
+        except Exception:
+            data["transit_source"] = "seed_east_cairo"
+    else:
+        data["transit_source"] = "seed_east_cairo"
+
     if clipped_path.exists():
         clipped = _extract_geojson_buildings(clipped_path)
         if clipped:
@@ -74,8 +129,8 @@ DATASET = load_dataset()
 
 app = FastAPI(
     title="Masarat API (masarat.app — GIW 2026 Track 1)",
-    version="1.0.0",
-    description="Masarat: Cairo Shade, Health, Shaded Car Parking, Multimodal Routing & B2B Siting API",
+    version="1.1.0",
+    description="Masarat: Greater Cairo 3D Shade, Real-Road Multimodal Routing, Runner Mode, Shaded Parking & B2B Siting API",
 )
 
 app.add_middleware(
@@ -88,15 +143,23 @@ app.add_middleware(
 )
 
 
+class RunnerSettings(BaseModel):
+    goal: Literal["easy_jog", "tempo", "intervals", "cool_recovery"] = "easy_jog"
+    avoid_traffic: bool = True
+    prefer_shade: bool = True
+    hydration_interval_km: float = Field(2.0, ge=0.5, le=10.0)
+
+
 class RouteRequest(BaseModel):
     origin: Tuple[float, float] = Field(..., description="[lon, lat] Point A")
     destination: Tuple[float, float] = Field(..., description="[lon, lat] Point B")
     preference: Literal["shaded", "fastest", "clean_air", "multimodal"] = "shaded"
-    activity: Literal["walk", "brisk_walk", "run", "escooter"] = "walk"
+    activity: Literal["auto", "walk", "brisk_walk", "run", "ebike", "escooter", "car"] = "walk"
     hour: float = Field(14.0, ge=0.0, le=23.9)
     month: int = Field(7, ge=1, le=12)
     ambient_temp_c: float = Field(35.0, ge=5.0, le=50.0)
     user_weight_kg: float = Field(70.0, ge=30.0, le=180.0)
+    runner_settings: Optional[RunnerSettings] = None
 
 
 @app.get("/api/v1/health")
@@ -111,6 +174,7 @@ def health() -> dict:
         "status": "ok",
         "project": "Masarat (masarat.app — GIW 2026 Track 1)",
         "buildings_source": DATASET.get("buildings_source", "seed_east_cairo"),
+        "transit_source": DATASET.get("transit_source", "seed_east_cairo"),
         "buildings_loaded": len(DATASET.get("buildings", [])),
         "greater_cairo_tiles_ready": MBTILES_PATH.exists(),
         "greater_cairo_stats": stats,
@@ -118,6 +182,105 @@ def health() -> dict:
         "hydration_pois_loaded": len(DATASET.get("hydration_pois", [])),
         "parking_bays_loaded": len(DATASET.get("parking_bays", [])),
     }
+
+
+@app.get("/api/v1/geocode/search")
+def geocode_search(
+    q: str = Query(..., min_length=2, max_length=120),
+    limit: int = Query(6, ge=1, le=12),
+) -> dict:
+    """Google-Maps-style Greater Cairo search (English & Arabic): local landmarks + Metro/Monorail stations + live Photon OSM."""
+    q_low = q.strip().lower()
+    results: List[dict] = []
+    seen_coords: List[Tuple[float, float]] = []
+
+    def _add(name: str, subtitle: str, coord: List[float], source: str) -> None:
+        lon, lat = float(coord[0]), float(coord[1])
+        if any(haversine_m((lon, lat), c) < 120.0 for c in seen_coords):
+            return
+        seen_coords.append((lon, lat))
+        results.append({"name": name, "subtitle": subtitle, "coord": [round(lon, 6), round(lat, 6)], "source": source})
+
+    # 1. Instant local Greater Cairo gazetteer
+    for g in CAIRO_GAZETTEER:
+        if q_low in str(g["name"]).lower() or q_low in str(g["subtitle"]).lower():
+            _add(str(g["name"]), str(g["subtitle"]), list(g["coord"]), "cairo_landmark")
+
+    # 2. Instant match against all loaded Cairo Metro / Monorail / Bus stations
+    for st in DATASET.get("transit_stops", []):
+        nm_en = str(st.get("name_en") or "")
+        nm_ar = str(st.get("name_ar") or "")
+        if q_low in nm_en.lower() or q_low in nm_ar.lower():
+            _add(
+                nm_en or nm_ar,
+                f"{str(st.get('mode', 'transit')).upper()} • {st.get('operator', 'Greater Cairo')}",
+                st["coord"],
+                "cairo_transit",
+            )
+            if len(results) >= limit:
+                break
+
+    # 3. Live Photon OSM autocomplete bounded to Greater Cairo
+    if len(results) < limit:
+        try:
+            params = urllib.parse.urlencode({
+                "q": q.strip(),
+                "lat": 30.01,
+                "lon": 31.40,
+                "bbox": "30.85,29.75,31.85,30.30",
+                "limit": limit,
+            })
+            req = urllib.request.Request(
+                f"https://photon.komoot.io/api/?{params}",
+                headers={"User-Agent": "Masarat-GIW2026/1.0"},
+            )
+            with urllib.request.urlopen(req, timeout=3.5) as resp:
+                pdata = json.loads(resp.read().decode("utf-8"))
+            for feat in pdata.get("features", []):
+                coords = (feat.get("geometry") or {}).get("coordinates") or []
+                if len(coords) != 2:
+                    continue
+                props = feat.get("properties") or {}
+                title = props.get("name") or props.get("street") or props.get("district")
+                if not title:
+                    continue
+                parts = [p for p in [props.get("street"), props.get("district"), props.get("city")] if p and p != title]
+                _add(str(title), " • ".join(parts) or "Greater Cairo, Egypt", coords, "osm_photon")
+                if len(results) >= limit:
+                    break
+        except Exception:
+            pass
+
+    return {"query": q, "results": results[:limit]}
+
+
+@app.get("/api/v1/geocode/reverse")
+def geocode_reverse(
+    lon: float = Query(..., ge=24.0, le=37.0),
+    lat: float = Query(..., ge=22.0, le=32.0),
+) -> dict:
+    """Resolve map-click or GPS coordinates to a readable Cairo street/landmark label."""
+    # Check if very close to a known Cairo landmark or transit stop first
+    for g in CAIRO_GAZETTEER:
+        c = list(g["coord"])
+        if haversine_m((lon, lat), (float(c[0]), float(c[1]))) <= 220.0:
+            return {"label": str(g["name"]), "coord": [round(lon, 6), round(lat, 6)]}
+    try:
+        req = urllib.request.Request(
+            f"https://photon.komoot.io/reverse?lon={lon}&lat={lat}",
+            headers={"User-Agent": "Masarat-GIW2026/1.0"},
+        )
+        with urllib.request.urlopen(req, timeout=3.0) as resp:
+            pdata = json.loads(resp.read().decode("utf-8"))
+        feats = pdata.get("features") or []
+        if feats:
+            props = feats[0].get("properties") or {}
+            parts = [p for p in [props.get("name"), props.get("street"), props.get("district"), props.get("city")] if p]
+            if parts:
+                return {"label": ", ".join(parts[:3]), "coord": [round(lon, 6), round(lat, 6)]}
+    except Exception:
+        pass
+    return {"label": f"Pin ({lat:.4f}, {lon:.4f})", "coord": [round(lon, 6), round(lat, 6)]}
 
 
 @app.get("/api/v1/tiles/buildings/{z}/{x}/{y}.pbf")
@@ -145,13 +308,14 @@ def building_vector_tile(z: int, x: int, y: int) -> Response:
 
 @app.post("/api/v1/admin/reload-spatial")
 def reload_spatial() -> dict:
-    """Hot-reload spatial/outputs/zone_a_buildings.geojson when Role 5 drops clipped 3D data."""
+    """Hot-reload spatial/outputs/zone_a_buildings.geojson and cairo_transit_pois.json."""
     global DATASET
     DATASET = load_dataset()
     return {
         "status": "reloaded",
         "buildings_source": DATASET.get("buildings_source"),
         "buildings_loaded": len(DATASET.get("buildings", [])),
+        "transit_stops_loaded": len(DATASET.get("transit_stops", [])),
     }
 
 
@@ -203,6 +367,7 @@ def route_plan(req: RouteRequest) -> dict:
         month=req.month,
         ambient_temp_c=req.ambient_temp_c,
         user_weight_kg=req.user_weight_kg,
+        runner_settings=req.runner_settings.model_dump() if req.runner_settings else None,
     )
 
 

@@ -3,6 +3,8 @@ import type {
   HealthResponse,
   RoutePreference,
   RouteResponse,
+  RunnerSettings,
+  SearchPlace,
   ShadedParkingResponse,
   SitingResponse,
 } from "./types";
@@ -11,6 +13,18 @@ export const API_BASE = import.meta.env.VITE_API_BASE || "http://127.0.0.1:8000"
 
 export async function fetchHealth(): Promise<HealthResponse> {
   const res = await fetch(`${API_BASE}/api/v1/health`);
+  return res.json();
+}
+
+export async function searchPlaces(q: string): Promise<SearchPlace[]> {
+  if (q.trim().length < 2) return [];
+  const res = await fetch(`${API_BASE}/api/v1/geocode/search?q=${encodeURIComponent(q.trim())}&limit=6`);
+  const data = await res.json();
+  return data.results || [];
+}
+
+export async function reverseGeocode(lon: number, lat: number): Promise<{ label: string; coord: [number, number] }> {
+  const res = await fetch(`${API_BASE}/api/v1/geocode/reverse?lon=${lon}&lat=${lat}`);
   return res.json();
 }
 
@@ -28,6 +42,7 @@ export async function planRoute(params: {
   activity: ActivityType;
   hour: number;
   ambient_temp_c?: number;
+  runner_settings?: RunnerSettings;
 }): Promise<RouteResponse> {
   const res = await fetch(`${API_BASE}/api/v1/route/plan`, {
     method: "POST",

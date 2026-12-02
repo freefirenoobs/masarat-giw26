@@ -15,7 +15,16 @@ ACTIVITY_PROFILES: Dict[str, Dict[str, float]] = {
     "walk": {"met": 3.5, "speed_kmh": 4.8, "co2_g_per_km": 0.0},
     "brisk_walk": {"met": 4.3, "speed_kmh": 5.8, "co2_g_per_km": 0.0},
     "run": {"met": 8.3, "speed_kmh": 9.5, "co2_g_per_km": 0.0},
+    "ebike": {"met": 3.0, "speed_kmh": 20.0, "co2_g_per_km": 10.0},
     "escooter": {"met": 1.8, "speed_kmh": 16.0, "co2_g_per_km": 18.0},
+    "car": {"met": 1.3, "speed_kmh": 34.0, "co2_g_per_km": 185.0},
+}
+
+RUNNER_GOALS: Dict[str, Dict[str, float | str]] = {
+    "easy_jog": {"label": "Easy Shaded Jog", "speed_kmh": 8.2, "met": 7.0, "hydration_ml_per_km": 95.0},
+    "tempo": {"label": "Tempo Run (Clean Air)", "speed_kmh": 11.2, "met": 9.8, "hydration_ml_per_km": 120.0},
+    "intervals": {"label": "HIIT / Speed Intervals", "speed_kmh": 12.5, "met": 11.0, "hydration_ml_per_km": 135.0},
+    "cool_recovery": {"label": "Max-Shade Cool Recovery", "speed_kmh": 7.4, "met": 6.2, "hydration_ml_per_km": 90.0},
 }
 
 CAR_CO2_G_PER_KM = 185.0  # Representative Cairo petrol sedan / taxi
@@ -82,7 +91,12 @@ def compute_calories_and_emissions(
     co2_saved_g = max(0.0, baseline_car_co2_g - actual_co2_g)
 
     baseline_taxi_egp = total_km * CAR_COST_EGP_PER_KM
-    est_trip_egp = (20.0 if transit_km > 0 else 0.0) + (25.0 if activity == "escooter" else 0.0)
+    est_trip_egp = (
+        (20.0 if transit_km > 0 else 0.0)
+        + (25.0 if activity == "escooter" else 0.0)
+        + (15.0 if activity == "ebike" else 0.0)
+        + (baseline_taxi_egp if activity == "car" else 0.0)
+    )
     egp_saved = max(0.0, baseline_taxi_egp - est_trip_egp)
 
     return {
