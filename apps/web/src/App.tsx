@@ -698,9 +698,11 @@ export default function App() {
   // Instantly re-cast all viewport & full-path 3D shadows when Sun Hour or Weather Mode changes
   const effectiveSliderHour = manualHour ? hour : undefined;
   useEffect(() => {
+    let cancelled = false;
     scheduleShadowRefresh(16);
     const includeBuildings = !tilesReadyRef.current;
     fetchMapLayers(effectiveSliderHour, weatherMode, includeBuildings).then((data) => {
+      if (cancelled) return;
       layersDataRef.current = data;
       const hVal = typeof data.hour === "number" ? data.hour : 14;
       const mVal = typeof data.month === "number" ? data.month : 7;
@@ -718,11 +720,15 @@ export default function App() {
       }
       attachMasaratLayers();
     });
+    return () => {
+      cancelled = true;
+    };
   }, [weatherMode, manualHour, effectiveSliderHour, attachMasaratLayers, scheduleShadowRefresh]);
 
   // Compute real-road route whenever Origin / Destination / Mode / Runner Settings / Weather changes
   useEffect(() => {
     if (tab !== "route") return;
+    let cancelled = false;
     syncEndpointMarkers(origin.coord, dest.coord);
     setRouteLoading(true);
 
@@ -736,6 +742,7 @@ export default function App() {
       runner_settings: activity === "run" ? runnerSettings : undefined,
     })
       .then((res) => {
+        if (cancelled) return;
         setRoute(res);
         routeRef.current = res;
         attachMasaratLayers();
@@ -756,7 +763,12 @@ export default function App() {
           });
         }
       })
-      .finally(() => setRouteLoading(false));
+      .finally(() => {
+        if (!cancelled) setRouteLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [tab, origin, dest, preference, activity, weatherMode, manualHour, effectiveSliderHour, runnerSettings, attachMasaratLayers, syncEndpointMarkers]);
 
   // Smoothly toggle 2D flat map <-> 3D extruded buildings (keeping viewport shadows active in both!)
