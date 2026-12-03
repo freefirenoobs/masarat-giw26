@@ -1,0 +1,23 @@
+{
+  "zone_a_bbox": [
+    31.405,
+    29.978,
+    31.515,
+    30.035
+  ],
+  "total_zone_a_buildings": 39030,
+  "corridor_shadow_polygons_14h": 1800,
+  "zone_a_transit_hubs": 9,
+  "zone_a_water_pois": 6,
+  "grid_400m_cells": 393,
+  "sources": {
+    "OpenStreetMap": 10357,
+    "Microsoft Bing": 20767,
+    "Google Open Buildings": 7906
+  },
+  "height_sources": {
+    "explicit_height": 82,
+    "cairo_morphology": 38905,
+    "explicit_floors": 43
+  }
+}

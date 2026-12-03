@@ -1,0 +1,175 @@
+<!DOCTYPE qgis PUBLIC 'http://mrcc.com/qgis.dtd' 'SYSTEM'>
+<qgis projectname="Masarat East Cairo Pilot Zone A (3D EPSG:32636)" version="3.34.0-Prizren">
+  <title>Masarat East Cairo Pilot Zone A (3D EPSG:32636)</title>
+  <projectCrs>
+    <spatialrefsys nativeFormat="Wkt">
+      <proj4>+proj=utm +zone=36 +datum=WGS84 +units=m +no_defs</proj4>
+      <srsid>3120</srsid>
+      <srid>32636</srid>
+      <authid>EPSG:32636</authid>
+      <description>WGS 84 / UTM zone 36N</description>
+      <projectionacronym>utm</projectionacronym>
+      <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+      <geographicflag>false</geographicflag>
+    </spatialrefsys>
+  </projectCrs>
+  <mapcanvas name="theMapCanvas" annotationsVisible="1">
+    <units>meters</units>
+    <extent>
+      <xmin>348500</xmin>
+      <ymin>3317800</ymin>
+      <xmax>356500</xmax>
+      <ymax>3323800</ymax>
+    </extent>
+    <rotation>0</rotation>
+    <destinationsrs>
+      <spatialrefsys nativeFormat="Wkt">
+        <proj4>+proj=utm +zone=36 +datum=WGS84 +units=m +no_defs</proj4>
+        <srsid>3120</srsid>
+        <srid>32636</srid>
+        <authid>EPSG:32636</authid>
+        <description>WGS 84 / UTM zone 36N</description>
+        <projectionacronym>utm</projectionacronym>
+        <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+        <geographicflag>false</geographicflag>
+      </spatialrefsys>
+    </destinationsrs>
+  </mapcanvas>
+  <layer-tree-group>
+    <layer-tree-layer id="transit_hubs_01" name="East Cairo Transit &amp; Monorail Hubs" checked="Qt::Checked" source="./zone_a_transit_32636.gpkg|layername=transit_hubs" providerKey="ogr"/>
+    <layer-tree-layer id="hydration_pois_01" name="Drinking Fountains &amp; Sabils" checked="Qt::Checked" source="./zone_a_water_32636.gpkg|layername=hydration_pois" providerKey="ogr"/>
+    <layer-tree-layer id="buildings_zone_a_01" name="Zone A 3D Buildings (39,030 — Height Extruded)" checked="Qt::Checked" source="./zone_a_buildings_32636.gpkg|layername=buildings_zone_a" providerKey="ogr"/>
+    <layer-tree-layer id="shadows_14h_01" name="14:00 July 3D Building Shadows" checked="Qt::Checked" source="./zone_a_shadows_14h_32636.gpkg|layername=shadows_14h_july" providerKey="ogr"/>
+    <layer-tree-layer id="demand_heat_400m_01" name="400m 3D Volume &amp; Heat Siting Grid" checked="Qt::Unchecked" source="./zone_a_400m_grid_32636.gpkg|layername=demand_heat_400m" providerKey="ogr"/>
+    <layer-tree-layer id="esri_sat_01" name="Esri World Imagery (Satellite)" checked="Qt::Checked" source="type=xyz&amp;url=https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/%7Bz%7D/%7By%7D/%7Bx%7D&amp;zmax=18&amp;zmin=0" providerKey="wms"/>
+    <layer-tree-layer id="osm_xyz_01" name="OpenStreetMap Streets" checked="Qt::Unchecked" source="type=xyz&amp;url=https://tile.openstreetmap.org/%7Bz%7D/%7Bx%7D/%7By%7D.png&amp;zmax=19&amp;zmin=0" providerKey="wms"/>
+  </layer-tree-group>
+  <projectlayers>
+    <maplayer type="vector" geometry="Point" wkbType="Point" autoRefreshEnabled="0">
+      <id>transit_hubs_01</id>
+      <datasource>./zone_a_transit_32636.gpkg|layername=transit_hubs</datasource>
+      <layername>East Cairo Transit &amp; Monorail Hubs</layername>
+      <provider encoding="UTF-8">ogr</provider>
+      <renderer-v2 type="singleSymbol">
+        <symbols>
+          <symbol type="marker" name="0">
+            <layer class="SimpleMarker">
+              <Option type="Map">
+                <Option type="QString" name="color" value="249,115,22,255"/>
+                <Option type="QString" name="outline_color" value="255,255,255,255"/>
+                <Option type="QString" name="size" value="3.8"/>
+              </Option>
+            </layer>
+          </symbol>
+        </symbols>
+      </renderer-v2>
+    </maplayer>
+    <maplayer type="vector" geometry="Point" wkbType="Point" autoRefreshEnabled="0">
+      <id>hydration_pois_01</id>
+      <datasource>./zone_a_water_32636.gpkg|layername=hydration_pois</datasource>
+      <layername>Drinking Fountains &amp; Sabils</layername>
+      <provider encoding="UTF-8">ogr</provider>
+      <renderer-v2 type="singleSymbol">
+        <symbols>
+          <symbol type="marker" name="0">
+            <layer class="SimpleMarker">
+              <Option type="Map">
+                <Option type="QString" name="color" value="6,182,212,255"/>
+                <Option type="QString" name="outline_color" value="255,255,255,255"/>
+                <Option type="QString" name="size" value="3.4"/>
+              </Option>
+            </layer>
+          </symbol>
+        </symbols>
+      </renderer-v2>
+    </maplayer>
+    <maplayer type="vector" geometry="Polygon" wkbType="MultiPolygon" autoRefreshEnabled="0">
+      <id>buildings_zone_a_01</id>
+      <datasource>./zone_a_buildings_32636.gpkg|layername=buildings_zone_a</datasource>
+      <layername>Zone A 3D Buildings (39,030 — Height Extruded)</layername>
+      <provider encoding="UTF-8">ogr</provider>
+      <renderer-v2 type="singleSymbol">
+        <symbols>
+          <symbol type="fill" name="0">
+            <layer class="SimpleFill">
+              <Option type="Map">
+                <Option type="QString" name="color" value="56,189,248,215"/>
+                <Option type="QString" name="outline_color" value="15,23,42,180"/>
+                <Option type="QString" name="outline_width" value="0.2"/>
+              </Option>
+            </layer>
+          </symbol>
+        </symbols>
+      </renderer-v2>
+      <renderer-3d type="vector" layer="buildings_zone_a_01">
+        <vector-layer-3d-tiling zoom-levels-count="3" show-bounding-boxes="0"/>
+        <symbol type="polygon" material_type="phong">
+          <data height="0" extrusion-height="12" alt-clamping="relative" alt-binding="centroid" culling-mode="no-culling" invert-normals="0" add-back-faces="0"/>
+          <material ambient="30,60,90,255" diffuse="56,189,248,255" specular="255,255,255,255" shininess="10" opacity="0.92"/>
+          <data-defined-properties>
+            <Option type="Map">
+              <Option type="QString" name="name" value=""/>
+              <Option type="Map" name="properties">
+                <Option type="Map" name="extrusionHeight">
+                  <Option type="bool" name="active" value="true"/>
+                  <Option type="QString" name="field" value="height"/>
+                  <Option type="int" name="type" value="2"/>
+                </Option>
+              </Option>
+              <Option type="QString" name="type" value="collection"/>
+            </Option>
+          </data-defined-properties>
+        </symbol>
+      </renderer-3d>
+    </maplayer>
+    <maplayer type="vector" geometry="Polygon" wkbType="MultiPolygon" autoRefreshEnabled="0">
+      <id>shadows_14h_01</id>
+      <datasource>./zone_a_shadows_14h_32636.gpkg|layername=shadows_14h_july</datasource>
+      <layername>14:00 July 3D Building Shadows</layername>
+      <provider encoding="UTF-8">ogr</provider>
+      <renderer-v2 type="singleSymbol">
+        <symbols>
+          <symbol type="fill" name="0">
+            <layer class="SimpleFill">
+              <Option type="Map">
+                <Option type="QString" name="color" value="2,6,23,135"/>
+                <Option type="QString" name="outline_style" value="no"/>
+              </Option>
+            </layer>
+          </symbol>
+        </symbols>
+      </renderer-v2>
+    </maplayer>
+    <maplayer type="vector" geometry="Polygon" wkbType="Polygon" autoRefreshEnabled="0">
+      <id>demand_heat_400m_01</id>
+      <datasource>./zone_a_400m_grid_32636.gpkg|layername=demand_heat_400m</datasource>
+      <layername>400m 3D Volume &amp; Heat Siting Grid</layername>
+      <provider encoding="UTF-8">ogr</provider>
+      <renderer-v2 type="singleSymbol">
+        <symbols>
+          <symbol type="fill" name="0">
+            <layer class="SimpleFill">
+              <Option type="Map">
+                <Option type="QString" name="color" value="245,158,11,95"/>
+                <Option type="QString" name="outline_color" value="245,158,11,200"/>
+                <Option type="QString" name="outline_width" value="0.3"/>
+              </Option>
+            </layer>
+          </symbol>
+        </symbols>
+      </renderer-v2>
+    </maplayer>
+    <maplayer type="raster" autoRefreshEnabled="0">
+      <id>esri_sat_01</id>
+      <datasource>type=xyz&amp;url=https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/%7Bz%7D/%7By%7D/%7Bx%7D&amp;zmax=18&amp;zmin=0</datasource>
+      <layername>Esri World Imagery (Satellite)</layername>
+      <provider>wms</provider>
+    </maplayer>
+    <maplayer type="raster" autoRefreshEnabled="0">
+      <id>osm_xyz_01</id>
+      <datasource>type=xyz&amp;url=https://tile.openstreetmap.org/%7Bz%7D/%7Bx%7D/%7By%7D.png&amp;zmax=19&amp;zmin=0</datasource>
+      <layername>OpenStreetMap Streets</layername>
+      <provider>wms</provider>
+    </maplayer>
+  </projectlayers>
+</qgis>
