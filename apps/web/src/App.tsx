@@ -12,6 +12,7 @@ import {
   reverseGeocode,
   searchPlaces,
 } from "./api";
+import { buildViewportShadowsGeoJSON } from "./shadowEngine";
 import type {
   ActivityType,
   BasemapMode,
@@ -158,6 +159,7 @@ export default function App() {
   const destMarkerRef = useRef<maplibregl.Marker | null>(null);
   const navMarkerRef = useRef<maplibregl.Marker | null>(null);
   const selectedTransitLineRef = useRef<TransitLineInfo | null>(null);
+  const shadowTimerRef = useRef<number | null>(null);
   const dragStartYRef = useRef<number | null>(null);
 
   const initial3D = new URLSearchParams(window.location.search).get("view") !== "2d";
@@ -167,6 +169,7 @@ export default function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [tab, setTab] = useState<"route" | "transit" | "parking" | "siting">("route");
   const [hour, setHour] = useState<number>(14);
+  const [shadowCount, setShadowCount] = useState<number>(0);
 
   // Live Turn-by-Turn Landmark Navigation + Cairo Transit Lines Explorer state
   const [navActive, setNavActive] = useState<boolean>(false);
@@ -209,8 +212,61 @@ export default function App() {
   const tilesReadyRef = useRef<boolean>(true);
   const is3DRef = useRef<boolean>(initial3D);
   const pickModeRef = useRef<"origin" | "dest" | null>(null);
+  const hourRef = useRef<number>(hour);
+  const basemapRef = useRef<BasemapMode>(basemap);
   is3DRef.current = is3D;
   pickModeRef.current = pickMode;
+  hourRef.current = hour;
+  basemapRef.current = basemap;
+
+  // Real-time 3D shadow engine: casts exact solar shadows for ALL visible buildings in viewport + whole active path
+  const refreshViewportShadows = useCallback(() => {
+    const map = mapRef.current;
+    if (!map || !map.getSource("shadows")) return;
+    const src = map.getSource("shadows") as maplibregl.GeoJSONSource;
+
+    let tileFeats: GeoJSON.Feature[] = [];
+    if (map.getSource("cairo-3d-tiles")) {
+      try {
+        tileFeats = map.querySourceFeatures("cairo-3d-tiles", {
+          sourceLayer: "buildings",
+        }) as unknown as GeoJSON.Feature[];
+      } catch {
+        tileFeats = [];
+      }
+    }
+
+    if (tileFeats.length > 0) {
+      const b = map.getBounds();
+      const routeCoords = routeRef.current?.geojson?.geometry?.coordinates as number[][] | undefined;
+      const vpShadows = buildViewportShadowsGeoJSON(
+        tileFeats,
+        hourRef.current,
+        7,
+        { west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth() },
+        routeCoords,
+        4500
+      );
+      src.setData(vpShadows);
+      setShadowCount(vpShadows.features.length);
+    } else if (layersDataRef.current?.shadows) {
+      src.setData(layersDataRef.current.shadows);
+      setShadowCount(layersDataRef.current.shadows.features?.length || 0);
+    }
+  }, []);
+
+  const scheduleShadowRefresh = useCallback(
+    (delayMs = 80) => {
+      if (shadowTimerRef.current !== null) {
+        window.clearTimeout(shadowTimerRef.current);
+      }
+      shadowTimerRef.current = window.setTimeout(() => {
+        shadowTimerRef.current = null;
+        refreshViewportShadows();
+      }, delayMs);
+    },
+    [refreshViewportShadows]
+  );
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -289,18 +345,26 @@ export default function App() {
     const data = layersDataRef.current;
     const vis = is3DRef.current ? "visible" : "none";
 
-    // 1. Dynamic 3D Sun Shadows
-    if (data?.shadows) {
-      if (!map.getSource("shadows")) {
-        map.addSource("shadows", { type: "geojson", data: data.shadows });
-        map.addLayer({
-          id: "shadows-fill",
-          type: "fill",
-          source: "shadows",
-          paint: { "fill-color": "#020617", "fill-opacity": 0.48 },
-        });
-      } else {
-        (map.getSource("shadows") as maplibregl.GeoJSONSource).setData(data.shadows);
+    // 1. Dynamic 3D Sun Shadows (always mounted beneath 3D buildings; dynamically cast for ALL visible Cairo buildings + route!)
+    const shadowColor =
+      basemapRef.current === "dark" ? "#000000" : basemapRef.current === "street" ? "#0f172a" : "#020617";
+    const shadowOpacity =
+      basemapRef.current === "dark" ? 0.72 : basemapRef.current === "street" ? 0.48 : 0.56;
+    if (!map.getSource("shadows")) {
+      map.addSource("shadows", {
+        type: "geojson",
+        data: data?.shadows || { type: "FeatureCollection", features: [] },
+      });
+      map.addLayer({
+        id: "shadows-fill",
+        type: "fill",
+        source: "shadows",
+        paint: { "fill-color": shadowColor, "fill-opacity": shadowOpacity },
+      });
+    } else {
+      if (map.getLayer("shadows-fill")) {
+        map.setPaintProperty("shadows-fill", "fill-color", shadowColor);
+        map.setPaintProperty("shadows-fill", "fill-opacity", shadowOpacity);
       }
     }
 
@@ -312,6 +376,20 @@ export default function App() {
           tiles: [`${API_BASE}/api/v1/tiles/buildings/{z}/{x}/{y}.pbf`],
           minzoom: 13,
           maxzoom: 15,
+        });
+        // Keep 2D footprint layer active when 3D is toggled off so viewport shadows still cast in 2D mode!
+        map.addLayer({
+          id: "cairo-buildings-2d",
+          type: "fill",
+          source: "cairo-3d-tiles",
+          "source-layer": "buildings",
+          minzoom: 13,
+          layout: { visibility: is3DRef.current ? "none" : "visible" },
+          paint: {
+            "fill-color": "#38bdf8",
+            "fill-opacity": 0.24,
+            "fill-outline-color": "#0284c7",
+          },
         });
         map.addLayer({
           id: "cairo-buildings-3d",
@@ -477,7 +555,10 @@ export default function App() {
     } else {
       (map.getSource("transit-line-preview") as maplibregl.GeoJSONSource).setData(transitPreviewFC);
     }
-  }, []);
+
+    // Trigger live viewport + full-path 3D shadow projection
+    scheduleShadowRefresh(60);
+  }, [scheduleShadowRefresh]);
 
   // Initialize MapLibre GL JS 3D map
   useEffect(() => {
@@ -493,6 +574,12 @@ export default function App() {
     });
     map.addControl(new maplibregl.NavigationControl(), "top-right");
     map.on("style.load", () => attachMasaratLayers(true));
+    map.on("moveend", () => scheduleShadowRefresh(70));
+    map.on("sourcedata", (e) => {
+      if (e.sourceId === "cairo-3d-tiles" && e.isSourceLoaded) {
+        scheduleShadowRefresh(90);
+      }
+    });
 
     map.on("click", (e) => {
       const mode = pickModeRef.current;
@@ -563,18 +650,23 @@ export default function App() {
 
     mapRef.current = map;
     return () => {
+      if (shadowTimerRef.current !== null) window.clearTimeout(shadowTimerRef.current);
       map.remove();
       mapRef.current = null;
     };
-  }, [attachMasaratLayers, initial3D, routeToPlace, showToast]);
+  }, [attachMasaratLayers, initial3D, routeToPlace, scheduleShadowRefresh, showToast]);
 
   const handleBasemapChange = (mode: BasemapMode) => {
+    basemapRef.current = mode;
     setBasemap(mode);
     const map = mapRef.current;
     if (!map) return;
     map.setStyle(getMapStyle(mode));
     map.once("style.load", () => attachMasaratLayers(true));
-    map.once("idle", () => attachMasaratLayers(true));
+    map.once("idle", () => {
+      attachMasaratLayers(true);
+      scheduleShadowRefresh(50);
+    });
   };
 
   const cycleBasemap = () => {
@@ -584,14 +676,15 @@ export default function App() {
     showToast(next === "satellite" ? "Esri Satellite + 3D" : next === "street" ? "Street 3D Map" : "Dark 3D Map");
   };
 
-  // Refresh dynamic 3D shadows & Greater Cairo POIs whenever sun hour changes
+  // Instantly re-cast all viewport & full-path 3D shadows when Sun Hour slider changes
   useEffect(() => {
+    scheduleShadowRefresh(16);
     const includeBuildings = !tilesReadyRef.current;
     fetchMapLayers(hour, 7, includeBuildings).then((data) => {
       layersDataRef.current = data;
       attachMasaratLayers();
     });
-  }, [hour, attachMasaratLayers]);
+  }, [hour, attachMasaratLayers, scheduleShadowRefresh]);
 
   // Compute real-road route whenever Origin / Destination / Mode / Runner Settings / Hour changes
   useEffect(() => {
@@ -631,15 +724,18 @@ export default function App() {
       .finally(() => setRouteLoading(false));
   }, [tab, origin, dest, preference, activity, hour, runnerSettings, attachMasaratLayers, syncEndpointMarkers]);
 
-  // Smoothly toggle 2D flat map <-> 3D extruded buildings
+  // Smoothly toggle 2D flat map <-> 3D extruded buildings (keeping viewport shadows active in both!)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     map.easeTo({ pitch: is3D ? 56 : 0, bearing: is3D ? -20 : 0, duration: 450 });
     const vis = is3D ? "visible" : "none";
+    const vis2D = is3D ? "none" : "visible";
     if (map.getLayer("cairo-buildings-3d")) map.setLayoutProperty("cairo-buildings-3d", "visibility", vis);
+    if (map.getLayer("cairo-buildings-2d")) map.setLayoutProperty("cairo-buildings-2d", "visibility", vis2D);
     if (map.getLayer("buildings-3d")) map.setLayoutProperty("buildings-3d", "visibility", vis);
-  }, [is3D]);
+    scheduleShadowRefresh(120);
+  }, [is3D, scheduleShadowRefresh]);
 
   useEffect(() => {
     if (tab === "parking") fetchShadedParking(parkStart, parkEnd).then(setParking);
@@ -1378,9 +1474,16 @@ export default function App() {
 
               {/* Cairo Sun & Shadow Hour Slider */}
               <div className="card">
-                <label>
-                  ☀️ Cairo Sun & 3D Shadow Hour: <strong>{hour}:00</strong>
-                </label>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                  <label style={{ margin: 0 }}>
+                    ☀️ Cairo Sun & 3D Shadow Hour: <strong>{hour}:00</strong>
+                  </label>
+                  {shadowCount > 0 && (
+                    <span style={{ fontSize: 10.5, color: "#7dd3fc", fontWeight: 700 }}>
+                      🌑 {shadowCount.toLocaleString()} live shadows
+                    </span>
+                  )}
+                </div>
                 <input
                   type="range"
                   min={7}
