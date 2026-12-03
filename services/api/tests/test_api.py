@@ -178,3 +178,59 @@ def test_google_maps_search_and_smart_modes():
         "hour": 14.0,
     }).json()
     assert len(auc_walk["turn_by_turn"]) >= 2
+
+
+def test_live_weather_night_awareness_spatial_proof_and_siting_breakdown():
+    # 1. Summer peak mode returns July 14:00 benchmark + full spatial_proof
+    summer_r = client.post("/api/v1/route/plan", json={
+        "origin": [31.2367, 30.0428],
+        "destination": [31.2383, 30.0478],
+        "preference": "shaded",
+        "activity": "auto",
+        "weather_mode": "summer_peak",
+    })
+    assert summer_r.status_code == 200
+    sb = summer_r.json()
+    assert sb["weather_mode"] == "summer_peak"
+    assert sb["weather_source"] == "July 14:00 Peak Sim"
+    assert sb["ambient_temp_c"] == 35.0
+    assert sb["is_night"] is False
+    assert sb["best_route_reason"].startswith("Best car-free choice:")
+    sp = sb["spatial_proof"]
+    assert sp["city_buildings_indexed"] == 1320838
+    assert sp["corridor_buildings_evaluated"] >= 1800
+    assert sp["utci_delta_c"] > 0
+    assert "Overture 3D (1.32M)" in sp["datasets_used"]
+
+    # 2. Live mode resolves real weather (or graceful fallback) without crashing
+    live_layers = client.get("/api/v1/map/layers?weather_mode=live&include_buildings=false")
+    assert live_layers.status_code == 200
+    lb = live_layers.json()
+    assert lb["weather_mode"] == "live"
+    assert lb["weather_source"] in ("Open-Meteo Live Cairo", "Cairo Seasonal Fallback")
+    assert 5.0 <= lb["ambient_temp_c"] <= 50.0
+
+    # 3. Night hour (22:00) enforces utci_delta_c == 0.0 and Night Direct label
+    night_r = client.post("/api/v1/route/plan", json={
+        "origin": [31.2367, 30.0428],
+        "destination": [31.2383, 30.0478],
+        "preference": "shaded",
+        "activity": "walk",
+        "weather_mode": "live",
+        "hour": 22.0,
+    }).json()
+    assert night_r["is_night"] is True
+    assert night_r["thermal_comfort"]["cooling_benefit_c"] == 0.0
+    assert night_r["spatial_proof"]["utci_delta_c"] == 0.0
+    assert "Night Direct / Pedestrian-Safe & Transit-First" in night_r["recommendation_banner"]
+
+    # 4. Siting recommendations include factor_breakdown, EPSG:32636, grid_cell_m, and data_justification
+    sit = client.get("/api/v1/siting/recommendations?asset_type=all").json()
+    assert len(sit["recommendations"]) >= 6
+    first = sit["recommendations"][0]
+    assert first["crs"] == "EPSG:32636"
+    assert first["grid_cell_m"] == 400
+    assert len(first["data_justification"]) > 20
+    fb = first["factor_breakdown"]
+    for k in ("demand_volume_score", "shade_deficit_score", "heat_urgency_score", "service_gap_score"):
+        assert 0.0 <= fb[k] <= 100.0

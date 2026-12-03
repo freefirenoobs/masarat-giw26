@@ -25,6 +25,7 @@ import type {
   ShadedParkingResponse,
   SitingResponse,
   TransitLineInfo,
+  WeatherMode,
 } from "./types";
 
 type SheetSnap = "peek" | "half" | "full";
@@ -169,6 +170,22 @@ export default function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [tab, setTab] = useState<"route" | "transit" | "parking" | "siting">("route");
   const [hour, setHour] = useState<number>(14);
+  const [weatherMode, setWeatherMode] = useState<WeatherMode>("live");
+  const [manualHour, setManualHour] = useState<boolean>(false);
+  const [weatherMeta, setWeatherMeta] = useState<{
+    ambientTempC: number;
+    weatherSource: string;
+    month: number;
+    isNight: boolean;
+    liveHour: number;
+  }>({
+    ambientTempC: 19.5,
+    weatherSource: "Open-Meteo Live Cairo",
+    month: 12,
+    isNight: false,
+    liveHour: 14,
+  });
+  const [proofOpen, setProofOpen] = useState<boolean>(false);
   const [shadowCount, setShadowCount] = useState<number>(0);
 
   // Live Turn-by-Turn Landmark Navigation + Cairo Transit Lines Explorer state
@@ -212,11 +229,13 @@ export default function App() {
   const tilesReadyRef = useRef<boolean>(true);
   const is3DRef = useRef<boolean>(initial3D);
   const pickModeRef = useRef<"origin" | "dest" | null>(null);
-  const hourRef = useRef<number>(hour);
+  const hourRef = useRef<number>(weatherMode === "live" && !manualHour ? weatherMeta.liveHour : hour);
+  const monthRef = useRef<number>(weatherMode === "summer_peak" ? 7 : weatherMeta.month);
   const basemapRef = useRef<BasemapMode>(basemap);
   is3DRef.current = is3D;
   pickModeRef.current = pickMode;
-  hourRef.current = hour;
+  hourRef.current = weatherMode === "live" && !manualHour ? weatherMeta.liveHour : hour;
+  monthRef.current = weatherMode === "summer_peak" ? 7 : weatherMeta.month;
   basemapRef.current = basemap;
 
   // Real-time 3D shadow engine: casts exact solar shadows for ALL visible buildings in viewport + whole active path
@@ -242,7 +261,7 @@ export default function App() {
       const vpShadows = buildViewportShadowsGeoJSON(
         tileFeats,
         hourRef.current,
-        7,
+        monthRef.current,
         { west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth() },
         routeCoords,
         4500
@@ -676,17 +695,32 @@ export default function App() {
     showToast(next === "satellite" ? "Esri Satellite + 3D" : next === "street" ? "Street 3D Map" : "Dark 3D Map");
   };
 
-  // Instantly re-cast all viewport & full-path 3D shadows when Sun Hour slider changes
+  // Instantly re-cast all viewport & full-path 3D shadows when Sun Hour or Weather Mode changes
+  const effectiveSliderHour = manualHour ? hour : undefined;
   useEffect(() => {
     scheduleShadowRefresh(16);
     const includeBuildings = !tilesReadyRef.current;
-    fetchMapLayers(hour, 7, includeBuildings).then((data) => {
+    fetchMapLayers(effectiveSliderHour, weatherMode, includeBuildings).then((data) => {
       layersDataRef.current = data;
+      const hVal = typeof data.hour === "number" ? data.hour : 14;
+      const mVal = typeof data.month === "number" ? data.month : 7;
+      hourRef.current = hVal;
+      monthRef.current = mVal;
+      setWeatherMeta({
+        ambientTempC: typeof data.ambient_temp_c === "number" ? data.ambient_temp_c : 19.5,
+        weatherSource: data.weather_source || "Open-Meteo Live Cairo",
+        month: mVal,
+        isNight: Boolean(data.is_night),
+        liveHour: hVal,
+      });
+      if (!manualHour) {
+        setHour(Math.round(hVal * 2) / 2);
+      }
       attachMasaratLayers();
     });
-  }, [hour, attachMasaratLayers, scheduleShadowRefresh]);
+  }, [weatherMode, manualHour, effectiveSliderHour, attachMasaratLayers, scheduleShadowRefresh]);
 
-  // Compute real-road route whenever Origin / Destination / Mode / Runner Settings / Hour changes
+  // Compute real-road route whenever Origin / Destination / Mode / Runner Settings / Weather changes
   useEffect(() => {
     if (tab !== "route") return;
     syncEndpointMarkers(origin.coord, dest.coord);
@@ -697,7 +731,8 @@ export default function App() {
       destination: dest.coord,
       preference,
       activity,
-      hour,
+      weather_mode: weatherMode,
+      hour: effectiveSliderHour,
       runner_settings: activity === "run" ? runnerSettings : undefined,
     })
       .then((res) => {
@@ -722,7 +757,7 @@ export default function App() {
         }
       })
       .finally(() => setRouteLoading(false));
-  }, [tab, origin, dest, preference, activity, hour, runnerSettings, attachMasaratLayers, syncEndpointMarkers]);
+  }, [tab, origin, dest, preference, activity, weatherMode, manualHour, effectiveSliderHour, runnerSettings, attachMasaratLayers, syncEndpointMarkers]);
 
   // Smoothly toggle 2D flat map <-> 3D extruded buildings (keeping viewport shadows active in both!)
   useEffect(() => {
@@ -869,12 +904,12 @@ export default function App() {
     }
   };
 
-  const handleUseMyLocation = () => {
+  const handleUseMyLocation = useCallback((silent = false) => {
     if (!navigator.geolocation) {
-      showToast("GPS unavailable — tap Pin A to pick on the map.");
+      if (!silent) showToast("GPS unavailable — tap Pin A to pick on the map.");
       return;
     }
-    showToast("Locating your GPS position...");
+    if (!silent) showToast("Locating your GPS position...");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const coord: [number, number] = [Number(pos.coords.longitude.toFixed(6)), Number(pos.coords.latitude.toFixed(6))];
@@ -884,20 +919,35 @@ export default function App() {
             setOrigin(p);
             setOriginQuery(p.name);
             mapRef.current?.flyTo({ center: coord, zoom: 15.6, duration: 900 });
-            showToast(`GPS locked: ${shortLabel(res.label)}`);
+            if (!silent) showToast(`GPS locked: ${shortLabel(res.label)}`);
           })
           .catch(() => {
             const p: SearchPlace = { name: "My Current Location", subtitle: "Live GPS", coord };
             setOrigin(p);
             setOriginQuery(p.name);
             mapRef.current?.flyTo({ center: coord, zoom: 15.6, duration: 900 });
-            showToast("GPS location set as Start!");
+            if (!silent) showToast("GPS location set as Start!");
           });
       },
-      () => showToast("Allow GPS permission or tap Pin A on the map."),
+      () => {
+        if (!silent) showToast("Allow GPS permission or tap Pin A on the map.");
+      },
       { enableHighAccuracy: true, timeout: 8000 }
     );
-  };
+  }, [showToast]);
+
+  // Gracefully use live GPS on initial load if permission is already granted
+  useEffect(() => {
+    if (!navigator.geolocation || !navigator.permissions?.query) return;
+    navigator.permissions
+      .query({ name: "geolocation" as PermissionName })
+      .then((status) => {
+        if (status.state === "granted") {
+          handleUseMyLocation(true);
+        }
+      })
+      .catch(() => {});
+  }, [handleUseMyLocation]);
 
   const swapEndpoints = () => {
     const prevO = origin;
@@ -991,15 +1041,6 @@ export default function App() {
               💧 Nearest Water
             </button>
             <button
-              className="map-chip action-park"
-              onClick={() => {
-                setTab("parking");
-                setSheetSnap("half");
-              }}
-            >
-              🅿️ Shaded Park
-            </button>
-            <button
               className="map-chip action-run"
               onClick={() => {
                 setTab("route");
@@ -1031,7 +1072,7 @@ export default function App() {
         <button className="mobile-fab" onClick={cycleBasemap} title="Switch Map Layer">
           {basemap === "satellite" ? "🛰️" : basemap === "street" ? "🗺️" : "🌙"}
         </button>
-        <button className="mobile-fab" onClick={handleUseMyLocation} title="Use My GPS Location">
+        <button className="mobile-fab" onClick={() => handleUseMyLocation(false)} title="Use My GPS Location">
           📍
         </button>
       </div>
@@ -1060,7 +1101,7 @@ export default function App() {
                   <button className="clear-btn" onClick={() => setOriginQuery("")}>✕</button>
                 )}
               </div>
-              <button className="icon-btn" onClick={handleUseMyLocation}>📍 GPS</button>
+              <button className="icon-btn" onClick={() => handleUseMyLocation(false)}>📍 GPS</button>
               <button
                 className="icon-btn"
                 onClick={() => {
@@ -1167,12 +1208,14 @@ export default function App() {
                     <span style={{ color: "#38bdf8", fontSize: 12 }}>· {route.thermal_comfort.route_feels_like_c}°C</span>
                   </>
                 ) : (
-                  <span>Masarat Greater Cairo 3D</span>
+                  <span>Masarat · Smart Car-Free Commuter</span>
                 )}
               </div>
               <div className="sheet-trip-sub">
                 {route
-                  ? `${route.shade_percentage}% shaded (-${route.thermal_comfort.cooling_benefit_c}°C cooler) · ${route.health_and_climate.calories_kcal} kcal`
+                  ? route.is_night
+                    ? `Night Direct · ${route.health_and_climate.calories_kcal} kcal · ${route.ambient_temp_c ?? weatherMeta.ambientTempC}°C`
+                    : `${route.shade_percentage}% shaded (-${route.thermal_comfort.cooling_benefit_c}°C cooler) · ${route.health_and_climate.calories_kcal} kcal`
                   : "1.32M 3D Buildings • 217 Stations • 130 Water"}
               </div>
             </div>
@@ -1193,7 +1236,7 @@ export default function App() {
           </div>
 
           <div className="tabs">
-            <button className={tab === "route" ? "active" : ""} onClick={() => setTab("route")}>🧭 Go</button>
+            <button className={tab === "route" ? "active" : ""} onClick={() => setTab("route")}>🧭 Commute</button>
             <button
               className={tab === "transit" ? "active" : ""}
               onClick={() => {
@@ -1204,22 +1247,13 @@ export default function App() {
               🚆 Transit
             </button>
             <button
-              className={tab === "parking" ? "active" : ""}
-              onClick={() => {
-                setTab("parking");
-                if (sheetSnap === "peek") setSheetSnap("half");
-              }}
-            >
-              🅿️ Park
-            </button>
-            <button
               className={tab === "siting" ? "active" : ""}
               onClick={() => {
                 setTab("siting");
                 if (sheetSnap === "peek") setSheetSnap("half");
               }}
             >
-              📊 Siting
+              📊 Location Intel
             </button>
           </div>
         </div>
@@ -1230,7 +1264,7 @@ export default function App() {
             <div className="brand-row">
               <div>
                 <h2 style={{ margin: 0 }}>Masarat</h2>
-                <small style={{ color: "#94a3b8" }}>masarat.app — Greater Cairo 3D Navigator</small>
+                <small style={{ color: "#94a3b8" }}>masarat.app · Smart Car-Free Commuter</small>
               </div>
               <button className={`btn-3d ${is3D ? "active" : ""}`} onClick={() => setIs3D((v) => !v)}>
                 {is3D ? "3D View" : "2D Map"}
@@ -1259,16 +1293,15 @@ export default function App() {
             <div className="legend-row">
               <span><span className="legend-dot" style={{ background: "#f97316" }} />Transit</span>
               <span><span className="legend-dot" style={{ background: "#06b6d4" }} />Water</span>
-              <span><span className="legend-dot" style={{ background: "#a855f7" }} />Shaded Park</span>
+              <span><span className="legend-dot" style={{ background: "#a855f7" }} />Parking</span>
               <span><span className="legend-dot" style={{ background: "#10b981" }} />Route</span>
             </div>
           </div>
 
           <div className="tabs desktop-only">
-            <button className={tab === "route" ? "active" : ""} onClick={() => setTab("route")}>🧭 Go</button>
+            <button className={tab === "route" ? "active" : ""} onClick={() => setTab("route")}>🧭 Commute</button>
             <button className={tab === "transit" ? "active" : ""} onClick={() => setTab("transit")}>🚆 Transit</button>
-            <button className={tab === "parking" ? "active" : ""} onClick={() => setTab("parking")}>🅿️ Park</button>
-            <button className={tab === "siting" ? "active" : ""} onClick={() => setTab("siting")}>📊 Siting</button>
+            <button className={tab === "siting" ? "active" : ""} onClick={() => setTab("siting")}>📊 Location Intel</button>
           </div>
 
           {tab === "route" && (
@@ -1296,7 +1329,7 @@ export default function App() {
                         <button className="clear-btn" onClick={() => setOriginQuery("")}>✕</button>
                       )}
                     </div>
-                    <button className="icon-btn" onClick={handleUseMyLocation} title="Use My GPS Location">📍 GPS</button>
+                    <button className="icon-btn" onClick={() => handleUseMyLocation(false)} title="Use My GPS Location">📍 GPS</button>
                     <button
                       className={`icon-btn ${pickMode === "origin" ? "active" : ""}`}
                       onClick={() => setPickMode(pickMode === "origin" ? null : "origin")}
@@ -1472,27 +1505,66 @@ export default function App() {
                 )}
               </div>
 
-              {/* Cairo Sun & Shadow Hour Slider */}
+              {/* Cairo Weather Mode Toggle + Sun & Shadow Hour Slider */}
               <div className="card">
+                <div className="weather-toggle-row">
+                  <button
+                    className={`weather-pill live ${weatherMode === "live" ? "active" : ""}`}
+                    onClick={() => {
+                      setWeatherMode("live");
+                      setManualHour(false);
+                    }}
+                  >
+                    🌡️ Live {weatherMode === "live" ? `${weatherMeta.ambientTempC}°C` : "Cairo"} Cairo
+                  </button>
+                  <button
+                    className={`weather-pill summer ${weatherMode === "summer_peak" ? "active" : ""}`}
+                    onClick={() => {
+                      setWeatherMode("summer_peak");
+                      setManualHour(false);
+                      setHour(14);
+                    }}
+                  >
+                    ☀️ July Peak (35°C)
+                  </button>
+                </div>
+
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
                   <label style={{ margin: 0 }}>
-                    ☀️ Cairo Sun & 3D Shadow Hour: <strong>{hour}:00</strong>
+                    {(route?.is_night ?? weatherMeta.isNight) ? "🌙 Night Hour:" : "☀️ Cairo Sun Hour:"}{" "}
+                    <strong>{`${Math.floor(hour)}:${hour % 1 === 0 ? "00" : "30"}`}</strong>
                   </label>
-                  {shadowCount > 0 && (
-                    <span style={{ fontSize: 10.5, color: "#7dd3fc", fontWeight: 700 }}>
-                      🌑 {shadowCount.toLocaleString()} live shadows
-                    </span>
-                  )}
+                  <span style={{ fontSize: 10.5, color: "#7dd3fc", fontWeight: 700 }}>
+                    {(route?.is_night ?? weatherMeta.isNight)
+                      ? "🌙 Night Direct"
+                      : shadowCount > 0
+                      ? `🌑 ${shadowCount.toLocaleString()} live shadows`
+                      : "🌤️ Solar Active"}
+                  </span>
                 </div>
                 <input
                   type="range"
-                  min={7}
-                  max={18}
+                  min={0}
+                  max={23}
                   step={0.5}
                   value={hour}
-                  onChange={(e) => setHour(Number(e.target.value))}
+                  onChange={(e) => {
+                    setManualHour(true);
+                    setHour(Number(e.target.value));
+                  }}
                 />
-                <label style={{ marginTop: 8 }}>Routing Priority</label>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8, marginBottom: 4 }}>
+                  <label style={{ margin: 0 }}>Routing Priority</label>
+                  <button
+                    className="secondary-park-btn"
+                    onClick={() => {
+                      setTab("parking");
+                      if (sheetSnap === "peek") setSheetSnap("half");
+                    }}
+                  >
+                    🅿️ Shaded Parking
+                  </button>
+                </div>
                 <div className="pills">
                   {(["shaded", "fastest", "clean_air", "multimodal"] as RoutePreference[]).map((p) => (
                     <button
@@ -1509,10 +1581,31 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Route Metrics + Start Navigation + Turn-by-Turn Landmark Steps + Transit Stops */}
+              {/* Route Metrics + Best Reason + Exposed vs Masarat Delta + Spatial Proof Drawer */}
               {route && (
                 <div className="card">
-                  <div style={{ color: "#34d399", fontWeight: 600, fontSize: 12.5, marginBottom: 4 }}>
+                  {route.best_route_reason && !routeLoading && (
+                    <div className="best-reason-banner">✨ {route.best_route_reason}</div>
+                  )}
+
+                  <div className="delta-strip">
+                    {route.is_night ? (
+                      <>
+                        <span className="delta-chip night">🌙 Night Direct / Pedestrian-Safe & Transit-First</span>
+                        <span className="delta-chip">0°C Solar Delta</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="delta-chip cool">🌤️ {route.shade_percentage}% Shaded Corridor</span>
+                        <span className="delta-chip cool">❄️ -{route.thermal_comfort.cooling_benefit_c}°C vs Sun</span>
+                      </>
+                    )}
+                    {route.uturn_saved_m && route.uturn_saved_m >= 50 ? (
+                      <span className="delta-chip">🚶 -{Math.round(route.uturn_saved_m)}m U-turn Saved</span>
+                    ) : null}
+                  </div>
+
+                  <div style={{ color: "#94a3b8", fontSize: 12, marginBottom: 4 }}>
                     {routeLoading ? "Routing on real Cairo roads..." : route.recommendation_banner}
                   </div>
                   {route.real_road_routing && (
@@ -1520,12 +1613,6 @@ export default function App() {
                       ✓ Snapped to real OpenStreetMap Cairo roads ({route.total_distance_km} km)
                     </small>
                   )}
-
-                  {route.uturn_saved_m && route.uturn_saved_m >= 50 ? (
-                    <div className="crosswalk-badge">
-                      🚶 Pedestrian street crossing saved {Math.round(route.uturn_saved_m)} m vs. car U-turn!
-                    </div>
-                  ) : null}
 
                   {route.turn_by_turn && route.turn_by_turn.length > 0 && (
                     <button
@@ -1538,10 +1625,12 @@ export default function App() {
 
                   <div className="metrics" style={{ marginTop: 8 }}>
                     <div className="metric-box">
-                      <small>Feels-Like (Route vs Sun)</small>
+                      <small>{route.is_night ? "Night Air Temp" : "Feels-Like (Route vs Sun)"}</small>
                       <div className="metric-val">{route.thermal_comfort.route_feels_like_c}°C</div>
                       <small>
-                        vs {route.thermal_comfort.feels_like_sun_c}°C sun ({route.shade_percentage}% shade)
+                        {route.is_night
+                          ? `${route.weather_source || "Cairo Live"} · Zero solar load`
+                          : `vs ${route.thermal_comfort.feels_like_sun_c}°C sun (${route.shade_percentage}% shade)`}
                       </small>
                     </div>
                     <div className="metric-box">
@@ -1560,6 +1649,45 @@ export default function App() {
                       <small>{route.air_quality.rush_hour_active ? "Rush Hour" : "Off-Peak"}</small>
                     </div>
                   </div>
+
+                  {route.spatial_proof && (
+                    <div>
+                      <button className="proof-toggle" onClick={() => setProofOpen((v) => !v)}>
+                        <span>🔬 Data Proof · 1.32M 3D Buildings</span>
+                        <span>{proofOpen ? "▲ Hide" : "▼ Inspect"}</span>
+                      </button>
+                      {proofOpen && (
+                        <div className="proof-drawer">
+                          <div>
+                            <strong>Viewport Live Shadows:</strong> {shadowCount.toLocaleString()} polygons (plus{" "}
+                            {route.spatial_proof.corridor_buildings_evaluated.toLocaleString()} corridor /{" "}
+                            {route.spatial_proof.city_buildings_indexed.toLocaleString()} city 3D buildings)
+                          </div>
+                          <div>
+                            <strong>Solar Geometry:</strong> Alt {route.spatial_proof.solar_altitude_deg}° · Az{" "}
+                            {route.spatial_proof.solar_azimuth_deg}° (
+                            {route.spatial_proof.is_night ? "Night — 0°C solar load" : `UTCI -${route.spatial_proof.utci_delta_c}°C`}
+                            )
+                          </div>
+                          <div>
+                            <strong>Weather Telemetry:</strong> {route.ambient_temp_c ?? weatherMeta.ambientTempC}°C via{" "}
+                            {route.weather_source || weatherMeta.weatherSource}
+                          </div>
+                          {route.spatial_proof.nearest_water_name && (
+                            <div>
+                              <strong>Nearest Water:</strong> {route.spatial_proof.nearest_water_name} (
+                              {route.spatial_proof.nearest_water_distance_m} m)
+                            </div>
+                          )}
+                          <div className="proof-chips">
+                            {route.spatial_proof.datasets_used.map((ds) => (
+                              <span key={ds} className="proof-chip">{ds}</span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {route.transit_details && (
                     <div className="transit-line-card">
@@ -1773,8 +1901,14 @@ export default function App() {
 
           {tab === "parking" && (
             <div className="card">
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                <strong>🅿️ Shaded Car Parking (Secondary Utility)</strong>
+                <button className="icon-btn" style={{ padding: "4px 8px", fontSize: 11 }} onClick={() => setTab("route")}>
+                  ← Back to Commute
+                </button>
+              </div>
               <label>
-                🅿️ Park From: <strong>{parkStart}:00</strong> to <strong>{parkEnd}:00</strong>
+                Park From: <strong>{parkStart}:00</strong> to <strong>{parkEnd}:00</strong>
               </label>
               <input type="range" min={7} max={17} value={parkStart} onChange={(e) => setParkStart(Number(e.target.value))} />
               <input
@@ -1816,9 +1950,9 @@ export default function App() {
 
           {tab === "siting" && (
             <div className="card">
-              <strong>📊 B2B / B2G Optimal Siting Hotspots</strong>
+              <strong>📊 B2B / B2G Spatial Location Intelligence</strong>
               <small style={{ display: "block", color: "#94a3b8", marginTop: 2 }}>
-                Tap any hotspot to inspect it in 3D on the map.
+                EPSG:32636 · 400m × 400m Grid Scoring — tap any hotspot to inspect in 3D.
               </small>
               {siting?.recommendations.slice(0, 8).map((s) => (
                 <div
@@ -1830,12 +1964,40 @@ export default function App() {
                     if (window.innerWidth <= 860) setSheetSnap("peek");
                   }}
                 >
-                  <strong>{s.location_name}</strong> — <span style={{ color: "#34d399" }}>{s.priority_score}/100</span>
-                  <div>
-                    <small>
-                      {s.target_b2b_client}: {s.rationale}
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                    <strong>{s.location_name}</strong>
+                    <span style={{ color: "#34d399", fontWeight: 800 }}>{s.priority_score}/100</span>
+                  </div>
+                  <div style={{ marginTop: 2 }}>
+                    <small style={{ color: "#e2e8f0" }}>
+                      <strong>{s.target_b2b_client}:</strong> {s.rationale}
                     </small>
                   </div>
+                  {s.factor_breakdown && (
+                    <div className="factor-bars">
+                      {[
+                        ["3D Building Density", s.factor_breakdown.demand_volume_score],
+                        ["Shade Deficit", s.factor_breakdown.shade_deficit_score],
+                        ["Heat Urgency", s.factor_breakdown.heat_urgency_score],
+                        ["Transit/Water Gap", s.factor_breakdown.service_gap_score],
+                      ].map(([label, val]) => (
+                        <div key={String(label)} className="factor-row">
+                          <div className="factor-head">
+                            <span>{label}</span>
+                            <span>{val}%</span>
+                          </div>
+                          <div className="factor-track">
+                            <div className="factor-fill" style={{ width: `${Math.min(100, Number(val))}%` }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {s.data_justification && (
+                    <div style={{ marginTop: 6, fontSize: 11, color: "#7dd3fc" }}>
+                      📌 {s.data_justification}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

@@ -28,7 +28,7 @@ from .health_climate import (
     compute_clean_air_score,
     compute_utci_sun_vs_shade,
 )
-from .solar_engine import haversine_m, is_point_shaded
+from .solar_engine import haversine_m, is_point_shaded, solar_position
 from .transit_lines import plan_transit_line_segment
 
 _OSRM_CACHE: Dict[str, List[Dict[str, Any]]] = {}
@@ -470,14 +470,18 @@ def _build_mode_recommendations(
     ambient_temp_c: float,
     user_weight_kg: float,
     runner_goal: str = "easy_jog",
+    is_night: bool = False,
 ) -> Tuple[str, List[Dict[str, Any]]]:
     road_km = max(0.15, (straight_m * 1.22) / 1000.0)
-    hot_midday = (11.0 <= hour <= 16.0) and ambient_temp_c >= 33.0
+    hot_midday = (not is_night) and (11.0 <= hour <= 16.0) and ambient_temp_c >= 33.0
     rush_hour = (7.5 <= hour <= 10.5) or (15.5 <= hour <= 20.5)
 
+    # Smart Car-Free priority: Walk (short), Bike/E-Scooter (medium), Station-to-Station Transit (longer), Car only fallback
     if straight_m <= 1800.0 and not (hot_midday and straight_m > 1400.0):
         best_mode = "walk"
-    elif straight_m <= 5000.0:
+    elif transit_viable and 3200.0 <= straight_m <= 35000.0:
+        best_mode = "multimodal"
+    elif straight_m <= 6500.0:
         best_mode = "ebike"
     elif transit_viable and straight_m <= 35000.0:
         best_mode = "multimodal"
@@ -495,6 +499,16 @@ def _build_mode_recommendations(
     car_min = round((road_km / car_speed) * 60.0 + 3.0, 1)
     transit_min = round((road_km / 34.0) * 60.0 + 8.0, 1)
 
+    walk_reason = (
+        "Night Direct / Pedestrian-Safe & Transit-First — direct crossings, free."
+        if is_night
+        else (
+            "Walking-first shaded route with direct street crossings — free & cool."
+            if straight_m <= 2200.0
+            else "Long walk for Cairo sun — consider Bike or Transit."
+        )
+    )
+
     # Clean unified Google-Maps-style 5 modes (1 unified Transit icon for Metro/Monorail/Bus!)
     cards: List[Dict[str, Any]] = [
         {
@@ -505,8 +519,7 @@ def _build_mode_recommendations(
             "calories_kcal": round(3.5 * user_weight_kg * (walk_min / 60.0), 0),
             "co2_saved_g": round(road_km * CAR_CO2_G_PER_KM, 0),
             "recommended": best_mode == "walk",
-            "reason": "Walking-first shaded route with direct street crossings — free & cool."
-            if straight_m <= 2200.0 else "Long walk for Cairo sun — consider Bike or Transit.",
+            "reason": walk_reason,
         },
         {
             "mode": "ebike",
@@ -564,11 +577,17 @@ def plan_route(
     ambient_temp_c: float = 35.0,
     user_weight_kg: float = 70.0,
     runner_settings: Optional[Dict[str, Any]] = None,
+    weather_mode: str = "live",
+    weather_source: str = "July 14:00 Peak Sim",
+    is_night: Optional[bool] = None,
 ) -> Dict[str, Any]:
     straight_m = haversine_m(origin, destination)
     buildings = dataset.get("buildings", [])
     stops = dataset.get("transit_stops", [])
     water_pois = dataset.get("hydration_pois", [])
+
+    sun = solar_position(hour, month)
+    night_mode = bool(is_night) if is_night is not None else (sun["altitude_deg"] <= 0.0)
 
     r_cfg = runner_settings or {}
     runner_goal = str(r_cfg.get("goal") or "easy_jog")
@@ -610,6 +629,7 @@ def plan_route(
         ambient_temp_c=ambient_temp_c,
         user_weight_kg=user_weight_kg,
         runner_goal=runner_goal,
+        is_night=night_mode,
     )
 
     effective_activity = activity
@@ -633,6 +653,7 @@ def plan_route(
     uturn_saved_m = 0.0
     shade_frac = 0.45
     road_tier = "secondary"
+    mm_meta: Dict[str, Any] = {}
 
     # Case 1: Explicit Car driving mode
     if effective_activity == "car" and effective_pref != "multimodal":
@@ -707,19 +728,34 @@ def plan_route(
             rprof = RUNNER_GOALS.get(runner_goal, RUNNER_GOALS["easy_jog"])
             speed_kmh = float(rprof["speed_kmh"])
             dur_min = round((active_m / 1000.0) / speed_kmh * 60.0, 1)
-            label = f"Runner Mode: {rprof['label']} ({round(60.0 / speed_kmh, 1)} min/km)"
-            recommendation_banner = (
-                f"Runner Route ({active_m/1000:.2f} km, {rprof['label']}) — "
-                f"{'clean-air side streets' if avoid_traffic else 'direct streets'}, hydrate every {hydration_interval_km:.1f} km!"
-            )
+            if night_mode:
+                shade_frac = 0.0
+                label = f"Night Direct / Pedestrian-Safe & Transit-First · {rprof['label']}"
+                recommendation_banner = (
+                    f"Night Direct / Pedestrian-Safe & Transit-First ({active_m/1000:.2f} km, {rprof['label']}) — "
+                    f"{'clean-air side streets' if avoid_traffic else 'direct streets'}, hydrate every {hydration_interval_km:.1f} km!"
+                )
+            else:
+                label = f"Runner Mode: {rprof['label']} ({round(60.0 / speed_kmh, 1)} min/km)"
+                recommendation_banner = (
+                    f"Runner Route ({active_m/1000:.2f} km, {rprof['label']}) — "
+                    f"{'clean-air side streets' if avoid_traffic else 'direct streets'}, hydrate every {hydration_interval_km:.1f} km!"
+                )
         else:
             speed_kmh = ACTIVITY_PROFILES.get(effective_activity, ACTIVITY_PROFILES["walk"])["speed_kmh"]
             dur_min = round((active_m / 1000.0) / speed_kmh * 60.0, 1)
-            label = f"Walk-First {route_pref.replace('_', ' ').title()} {effective_activity.replace('_', ' ').title()}"
             shortcut_note = f" (crosswalk shortcut saved {int(uturn_saved_m)}m!)" if uturn_saved_m >= 50 else ""
-            recommendation_banner = (
-                f"Shaded {effective_activity.replace('_', ' ')} route ({active_m/1000:.2f} km){shortcut_note} — press Start for landmark guidance!"
-            )
+            if night_mode:
+                shade_frac = 0.0
+                label = f"Night Direct / Pedestrian-Safe & Transit-First ({effective_activity.replace('_', ' ').title()})"
+                recommendation_banner = (
+                    f"Night Direct / Pedestrian-Safe & Transit-First ({active_m/1000:.2f} km){shortcut_note} — press Start for landmark guidance!"
+                )
+            else:
+                label = f"Walk-First {route_pref.replace('_', ' ').title()} {effective_activity.replace('_', ' ').title()}"
+                recommendation_banner = (
+                    f"Shaded {effective_activity.replace('_', ' ')} route ({active_m/1000:.2f} km){shortcut_note} — press Start for landmark guidance!"
+                )
 
         legs = [{
             "mode": effective_activity,
@@ -824,9 +860,21 @@ def plan_route(
         tbt3 = _build_turn_by_turn(leg3.get("raw_steps", []), buildings, stops, water_pois, hour, month)
         turn_by_turn = (tbt1[:6] + tbt_mid + tbt3[:6])[:16]
 
-        shade_frac = 0.74 if effective_pref == "shaded" else 0.48
+        shade_frac = 0.0 if night_mode else (0.74 if effective_pref == "shaded" else 0.48)
         road_tier = "residential" if effective_pref in ("shaded", "clean_air") else "secondary"
-        recommendation_banner = f"Smart Multimodal Chain: {tr_label} with shaded first/last mile."
+        mm_meta = {
+            "board_name": board_name,
+            "alight_name": alight_name,
+            "fm_min": max(1, round((fm_m / 1000.0) / ACTIVITY_PROFILES[fm_mode]["speed_kmh"] * 60.0)),
+            "lm_min": max(1, round((lm_m / 1000.0) / ACTIVITY_PROFILES[lm_mode]["speed_kmh"] * 60.0)),
+            "stops_count": max(1, len(line_plan["stops_sequence"]) - 1) if line_plan else 1,
+            "line_name": line_plan["line_name"] if line_plan else tr_mode.title(),
+        }
+        recommendation_banner = (
+            f"Night Direct / Pedestrian-Safe & Transit-First: {tr_label}."
+            if night_mode
+            else f"Smart Multimodal Chain: {tr_label} with shaded first/last mile."
+        )
 
     # Case 4: Unserved / Extreme gap -> Real-Road Taxi / Car or Shaded Park & Ride
     else:
@@ -835,7 +883,7 @@ def plan_route(
         active_m = 250.0
         transit_m = car_res["distance_m"]
         used_real_roads = car_res["is_real_road"]
-        shade_frac = 0.35
+        shade_frac = 0.0 if night_mode else 0.35
         road_tier = "arterial"
         turn_by_turn = _build_turn_by_turn(car_res.get("raw_steps", []), buildings, stops, water_pois, hour, month)
         legs = [{
@@ -851,7 +899,16 @@ def plan_route(
             "to the nearest rapid-transit hub."
         )
 
+    if night_mode:
+        shade_frac = 0.0
+
     thermal = compute_utci_sun_vs_shade(ambient_temp_c, hour, month, shade_fraction=shade_frac)
+    if night_mode:
+        thermal["cooling_benefit_c"] = 0.0
+        thermal["feels_like_sun_c"] = thermal["ambient_air_c"]
+        thermal["feels_like_shade_c"] = thermal["ambient_air_c"]
+        thermal["route_feels_like_c"] = thermal["ambient_air_c"]
+
     health = compute_calories_and_emissions(
         active_km=active_m / 1000.0,
         transit_km=transit_m / 1000.0,
@@ -868,6 +925,25 @@ def plan_route(
     scooter_zones = [s for s in stops if s.get("mode") == "escooter_zone"]
     nearest_scooter, scooter_dist_m = _find_nearest(origin, scooter_zones)
 
+    if mm_meta:
+        best_route_reason = (
+            f"Best car-free choice: {mm_meta['fm_min']} min "
+            f"{'night' if night_mode else 'shaded'} walk to {mm_meta['board_name']} → "
+            f"{mm_meta['stops_count']} stops ({mm_meta['line_name']}) → {mm_meta['lm_min']} min walk"
+        )
+    elif night_mode and effective_activity != "car" and legs[0]["mode"] != "taxi_or_park_and_ride":
+        sc_text = f" with {int(round(uturn_saved_m))}m crosswalk shortcut" if uturn_saved_m >= 50 else ""
+        best_route_reason = f"Best car-free choice: Night Direct / Pedestrian-Safe walk ({round(active_m / 1000.0, 2)} km){sc_text} — zero solar heat load"
+    elif effective_activity == "run":
+        best_route_reason = f"Best car-free choice: {round(shade_frac * 100)}% shaded runner corridor ({round(air['clean_air_score'])}/100 Clean-Air, -{thermal['cooling_benefit_c']}°C cooler)"
+    elif effective_activity in ("ebike", "escooter"):
+        best_route_reason = f"Best car-free choice: {round(active_m / 1000.0, 2)} km bike/e-scooter route ({round(shade_frac * 100)}% shade, -{thermal['cooling_benefit_c']}°C cooler)"
+    elif effective_activity == "car" or legs[0]["mode"] == "taxi_or_park_and_ride":
+        best_route_reason = "Outside direct rapid-transit range — Taxi or Park & Ride to nearest Metro/Monorail hub recommended"
+    else:
+        sc_text = f" with {int(round(uturn_saved_m))}m U-turn shortcut" if uturn_saved_m >= 50 else ""
+        best_route_reason = f"Best car-free choice: {round(shade_frac * 100)}% shaded walk (-{thermal['cooling_benefit_c']}°C cooler){sc_text}"
+
     runner_summary = None
     if effective_activity == "run":
         rprof = RUNNER_GOALS.get(runner_goal, RUNNER_GOALS["easy_jog"])
@@ -882,10 +958,39 @@ def plan_route(
             "prefer_shade": prefer_shade,
         }
 
+    spatial_proof = {
+        "solar_altitude_deg": sun["altitude_deg"],
+        "solar_azimuth_deg": sun["azimuth_deg"],
+        "is_night": night_mode,
+        "corridor_buildings_evaluated": len(buildings),
+        "city_buildings_indexed": 1_320_838,
+        "uturn_meters_saved": int(round(uturn_saved_m)),
+        "utci_sun_c": thermal["feels_like_sun_c"],
+        "utci_route_c": thermal["route_feels_like_c"],
+        "utci_delta_c": 0.0 if night_mode else thermal["cooling_benefit_c"],
+        "nearest_water_distance_m": nearest_water["distance_from_route_m"] if nearest_water else None,
+        "nearest_water_name": nearest_water["name_en"] if nearest_water else None,
+        "datasets_used": [
+            "Overture 3D (1.32M)",
+            "OSM Road Graph",
+            "217 Transit Stations",
+            "130 Sabils",
+            "Open-Meteo Live",
+            "EPSG:32636",
+        ],
+    }
+
     return {
         "preference": effective_pref,
         "activity": effective_activity,
         "hour": hour,
+        "month": month,
+        "ambient_temp_c": round(ambient_temp_c, 1),
+        "weather_mode": weather_mode,
+        "weather_source": weather_source,
+        "is_night": night_mode,
+        "best_route_reason": best_route_reason,
+        "spatial_proof": spatial_proof,
         "real_road_routing": used_real_roads,
         "crosswalk_shortcuts": crosswalk_shortcuts if (crosswalk_shortcuts := crosswalks_used) else 0,
         "uturn_saved_m": uturn_saved_m,

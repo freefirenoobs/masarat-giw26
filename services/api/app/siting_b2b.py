@@ -27,18 +27,45 @@ def compute_siting_recommendations(
         scooter_dist_fit = 1.0 if 400 <= dist <= 1800 else (0.55 if dist < 400 else 0.4)
         escooter_score = round(100.0 * (0.45 * vol_norm + 0.35 * scooter_dist_fit + 0.20 * heat_norm), 1)
 
+        shelter_gap = min(1.0, max(0.35, 0.65 * shade_deficit + 0.35 * min(1.0, dist / 1500.0)))
         shelter_score = round(100.0 * (0.40 * vol_norm + 0.35 * shade_deficit + 0.25 * heat_norm), 1)
 
         water_desert = 1.0 if not c.get("has_water_within_500m", False) else 0.25
         water_score = round(100.0 * (0.40 * water_desert + 0.35 * heat_norm + 0.25 * vol_norm), 1)
 
+        vol_k = int(round(c["volume_400m_m3"] / 1000.0))
+        shade_pct = round(c["shade_frac"] * 100.0, 1)
+
         items = [
-            ("escooter_hub", escooter_score, "Rabbit Mobility / Midar E-Scooter Dock", "High 3D density in 400–1,800 m Monorail last-mile sweet spot"),
-            ("shaded_shelter", shelter_score, "NUCA / Campus Shaded Transit Shelter", f"High surface heat ({c['lst_c']}°C LST) with only {int(c['shade_frac']*100)}% building shade"),
-            ("water_station", water_score, "Public Hydration / Cooling Fountain", "Hydration desert (>500 m to water) on high-heat pedestrian corridor" if not c.get("has_water_within_500m") else "High-density pedestrian cooling reinforcement"),
+            (
+                "escooter_hub",
+                escooter_score,
+                "Rabbit Mobility / Midar E-Scooter Dock",
+                "High 3D density in 400–1,800 m Monorail last-mile sweet spot",
+                scooter_dist_fit,
+                f"EPSG:32636 400m cell captures {vol_k}k m³ building mass, {dist} m from rapid transit at {c['lst_c']}°C LST.",
+            ),
+            (
+                "shaded_shelter",
+                shelter_score,
+                "NUCA / Campus Shaded Transit Shelter",
+                f"High surface heat ({c['lst_c']}°C LST) with only {int(c['shade_frac']*100)}% building shade",
+                shelter_gap,
+                f"EPSG:32636 400m cell records {c['lst_c']}°C LST with {round(100.0 - shade_pct, 1)}% shade deficit and {vol_k}k m³ demand.",
+            ),
+            (
+                "water_station",
+                water_score,
+                "Public Hydration / Cooling Fountain",
+                "Hydration desert (>500 m to water) on high-heat pedestrian corridor"
+                if not c.get("has_water_within_500m")
+                else "High-density pedestrian cooling reinforcement",
+                water_desert,
+                f"EPSG:32636 400m cell shows {c['lst_c']}°C surface heat with {'no public water within 500 m' if not c.get('has_water_within_500m') else f'{vol_k}k m³ high foot-traffic density'}.",
+            ),
         ]
 
-        for kind, score, target_client, rationale in items:
+        for kind, score, target_client, rationale, gap_norm, justif in items:
             if asset_type != "all" and asset_type != kind:
                 continue
             ranked.append({
@@ -47,13 +74,22 @@ def compute_siting_recommendations(
                 "coord": c["coord"],
                 "asset_type": kind,
                 "priority_score": score,
+                "crs": "EPSG:32636",
+                "grid_cell_m": 400,
                 "target_b2b_client": target_client,
                 "rationale": rationale,
+                "data_justification": justif,
+                "factor_breakdown": {
+                    "demand_volume_score": round(vol_norm * 100.0, 1),
+                    "shade_deficit_score": round(shade_deficit * 100.0, 1),
+                    "heat_urgency_score": round(heat_norm * 100.0, 1),
+                    "service_gap_score": round(gap_norm * 100.0, 1),
+                },
                 "metrics": {
                     "volume_400m_m3": c["volume_400m_m3"],
                     "dist_to_transit_m": c["dist_to_transit_m"],
                     "lst_c": c["lst_c"],
-                    "shade_pct": round(c["shade_frac"] * 100, 1),
+                    "shade_pct": shade_pct,
                 },
             })
 

@@ -23,6 +23,7 @@ from .shaded_parking import rank_shaded_parking
 from .siting_b2b import compute_siting_recommendations
 from .solar_engine import cast_building_shadow, haversine_m, solar_position
 from .transit_lines import get_nearby_transit_lines
+from .weather_live import resolve_weather_context
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
 SEED_PATH = ROOT_DIR / "spatial" / "outputs" / "seed_east_cairo.json"
@@ -161,9 +162,10 @@ class RouteRequest(BaseModel):
     destination: Tuple[float, float] = Field(..., description="[lon, lat] Point B")
     preference: Literal["shaded", "fastest", "clean_air", "multimodal"] = "shaded"
     activity: Literal["auto", "walk", "brisk_walk", "run", "ebike", "escooter", "car"] = "walk"
-    hour: float = Field(14.0, ge=0.0, le=23.9)
-    month: int = Field(7, ge=1, le=12)
-    ambient_temp_c: float = Field(35.0, ge=5.0, le=50.0)
+    weather_mode: Literal["live", "summer_peak"] = "live"
+    hour: Optional[float] = Field(None, ge=0.0, le=23.9)
+    month: Optional[int] = Field(None, ge=1, le=12)
+    ambient_temp_c: Optional[float] = Field(None, ge=5.0, le=50.0)
     user_weight_kg: float = Field(70.0, ge=30.0, le=180.0)
     runner_settings: Optional[RunnerSettings] = None
 
@@ -369,11 +371,15 @@ def reload_spatial() -> dict:
 
 @app.get("/api/v1/map/layers")
 def map_layers(
-    hour: float = Query(14.0, ge=0.0, le=23.9),
-    month: int = Query(7, ge=1, le=12),
+    weather_mode: Literal["live", "summer_peak"] = Query("live"),
+    hour: Optional[float] = Query(None, ge=0.0, le=23.9),
+    month: Optional[int] = Query(None, ge=1, le=12),
     include_buildings: bool = Query(True),
 ) -> dict:
-    sun = solar_position(hour, month)
+    wctx = resolve_weather_context(weather_mode=weather_mode, hour=hour, month=month)
+    resolved_hour = float(wctx["hour"])
+    resolved_month = int(wctx["month"])
+    sun = solar_position(resolved_hour, resolved_month)
     building_features: List[dict] = []
     shadow_features: List[dict] = []
 
@@ -384,16 +390,23 @@ def map_layers(
                 "properties": {"id": b["id"], "name": b["name"], "height_m": b["height_m"]},
                 "geometry": {"type": "Polygon", "coordinates": [b["polygon"]]},
             })
-        shadow_poly = cast_building_shadow(b["polygon"], b["height_m"], hour, month)
-        if shadow_poly:
-            shadow_features.append({
-                "type": "Feature",
-                "properties": {"building_id": b["id"], "height_m": b["height_m"]},
-                "geometry": {"type": "Polygon", "coordinates": [shadow_poly]},
-            })
+        if not wctx["is_night"]:
+            shadow_poly = cast_building_shadow(b["polygon"], b["height_m"], resolved_hour, resolved_month)
+            if shadow_poly:
+                shadow_features.append({
+                    "type": "Feature",
+                    "properties": {"building_id": b["id"], "height_m": b["height_m"]},
+                    "geometry": {"type": "Polygon", "coordinates": [shadow_poly]},
+                })
 
     return {
         "solar": sun,
+        "weather_mode": wctx["weather_mode"],
+        "weather_source": wctx["weather_source"],
+        "ambient_temp_c": wctx["ambient_temp_c"],
+        "hour": resolved_hour,
+        "month": resolved_month,
+        "is_night": wctx["is_night"],
         "presets": DATASET.get("presets", []),
         "buildings": {"type": "FeatureCollection", "features": building_features},
         "shadows": {"type": "FeatureCollection", "features": shadow_features},
@@ -405,17 +418,26 @@ def map_layers(
 
 @app.post("/api/v1/route/plan")
 def route_plan(req: RouteRequest) -> dict:
+    wctx = resolve_weather_context(
+        weather_mode=req.weather_mode,
+        hour=req.hour,
+        month=req.month,
+        ambient_temp_c=req.ambient_temp_c,
+    )
     return plan_route(
         origin=req.origin,
         destination=req.destination,
         dataset=DATASET,
         preference=req.preference,
         activity=req.activity,
-        hour=req.hour,
-        month=req.month,
-        ambient_temp_c=req.ambient_temp_c,
+        hour=float(wctx["hour"]),
+        month=int(wctx["month"]),
+        ambient_temp_c=float(wctx["ambient_temp_c"]),
         user_weight_kg=req.user_weight_kg,
         runner_settings=req.runner_settings.model_dump() if req.runner_settings else None,
+        weather_mode=str(wctx["weather_mode"]),
+        weather_source=str(wctx["weather_source"]),
+        is_night=bool(wctx["is_night"]),
     )
 
 
