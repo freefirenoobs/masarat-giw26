@@ -2,6 +2,7 @@ export type RoutePreference = "shaded" | "fastest" | "clean_air" | "multimodal";
 export type ActivityType = "auto" | "walk" | "brisk_walk" | "run" | "ebike" | "escooter" | "car";
 export type BasemapMode = "dark" | "street" | "satellite";
 export type RunnerGoal = "easy_jog" | "tempo" | "intervals" | "cool_recovery";
+export type WeatherMode = "live" | "summer_peak";
 
 export interface RunnerSettings {
   goal: RunnerGoal;
@@ -110,10 +111,32 @@ export interface TransitLineInfo {
   stops: TransitStopItem[];
 }
 
+export interface SpatialProof {
+  solar_altitude_deg: number;
+  solar_azimuth_deg: number;
+  is_night: boolean;
+  corridor_buildings_evaluated: number;
+  city_buildings_indexed: number;
+  uturn_meters_saved: number;
+  utci_sun_c: number;
+  utci_route_c: number;
+  utci_delta_c: number;
+  nearest_water_distance_m?: number | null;
+  nearest_water_name?: string | null;
+  datasets_used: string[];
+}
+
 export interface RouteResponse {
   preference: RoutePreference;
   activity: ActivityType;
   hour: number;
+  month?: number;
+  ambient_temp_c?: number;
+  weather_mode?: WeatherMode;
+  weather_source?: string;
+  is_night?: boolean;
+  best_route_reason?: string;
+  spatial_proof?: SpatialProof;
   real_road_routing?: boolean;
   crosswalk_shortcuts?: number;
   uturn_saved_m?: number;
@@ -194,6 +217,13 @@ export interface ShadedParkingResponse {
   }>;
 }
 
+export interface SitingFactorBreakdown {
+  demand_volume_score: number;
+  shade_deficit_score: number;
+  heat_urgency_score: number;
+  service_gap_score: number;
+}
+
 export interface SitingResponse {
   recommendations: Array<{
     id: string;
@@ -201,7 +231,11 @@ export interface SitingResponse {
     coord: [number, number];
     asset_type: string;
     priority_score: number;
+    crs?: string;
+    grid_cell_m?: number;
     target_b2b_client: string;
     rationale: string;
+    data_justification?: string;
+    factor_breakdown?: SitingFactorBreakdown;
   }>;
 }

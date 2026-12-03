@@ -9,6 +9,7 @@ import type {
   ShadedParkingResponse,
   SitingResponse,
   TransitLineInfo,
+  WeatherMode,
 } from "./types";
 
 export const API_BASE = import.meta.env.VITE_API_BASE || "http://127.0.0.1:8000";
@@ -51,10 +52,17 @@ export async function reverseGeocode(lon: number, lat: number): Promise<{ label:
   return res.json();
 }
 
-export async function fetchMapLayers(hour: number, month = 7, includeBuildings = true) {
-  const res = await fetch(
-    `${API_BASE}/api/v1/map/layers?hour=${hour}&month=${month}&include_buildings=${includeBuildings}`
-  );
+export async function fetchMapLayers(
+  hour?: number,
+  weatherMode: WeatherMode = "live",
+  includeBuildings = true
+) {
+  const qs = new URLSearchParams({
+    weather_mode: weatherMode,
+    include_buildings: String(includeBuildings),
+  });
+  if (hour !== undefined) qs.set("hour", String(hour));
+  const res = await fetch(`${API_BASE}/api/v1/map/layers?${qs.toString()}`);
   return res.json();
 }
 
@@ -63,7 +71,9 @@ export async function planRoute(params: {
   destination: [number, number];
   preference: RoutePreference;
   activity: ActivityType;
-  hour: number;
+  weather_mode?: WeatherMode;
+  hour?: number;
+  month?: number;
   ambient_temp_c?: number;
   runner_settings?: RunnerSettings;
 }): Promise<RouteResponse> {

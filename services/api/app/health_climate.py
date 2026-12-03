@@ -42,7 +42,7 @@ def compute_utci_sun_vs_shade(
     15–28°C, lowering UTCI perceived heat by ~5–10°C at midday.
     """
     sun = solar_position(hour, month)
-    if not sun["is_daylight"]:
+    if sun["altitude_deg"] <= 0.0 or not sun["is_daylight"]:
         return {
             "ambient_air_c": round(ambient_temp_c, 1),
             "feels_like_sun_c": round(ambient_temp_c, 1),
