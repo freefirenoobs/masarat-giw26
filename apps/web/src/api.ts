@@ -8,6 +8,7 @@ import type {
   SearchPlace,
   ShadedParkingResponse,
   SitingResponse,
+  TransitLineInfo,
 } from "./types";
 
 export const API_BASE = import.meta.env.VITE_API_BASE || "http://127.0.0.1:8000";
@@ -15,6 +16,16 @@ export const API_BASE = import.meta.env.VITE_API_BASE || "http://127.0.0.1:8000"
 export async function fetchHealth(): Promise<HealthResponse> {
   const res = await fetch(`${API_BASE}/api/v1/health`);
   return res.json();
+}
+
+export async function fetchTransitLines(
+  lon: number,
+  lat: number,
+  maxDistM = 4500
+): Promise<TransitLineInfo[]> {
+  const res = await fetch(`${API_BASE}/api/v1/transit/lines?lon=${lon}&lat=${lat}&max_dist_m=${maxDistM}`);
+  const data = await res.json();
+  return data.lines || [];
 }
 
 export async function fetchNearby(

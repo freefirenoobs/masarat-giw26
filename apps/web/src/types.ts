@@ -65,13 +65,62 @@ export interface ModeRecommendation {
   reason: string;
 }
 
+export interface TurnStep {
+  icon: string;
+  instruction: string;
+  distance_m: number;
+  landmark?: string;
+  is_shaded?: boolean;
+  coord: [number, number];
+}
+
+export interface TransitStopItem {
+  name: string;
+  name_ar?: string;
+  coord: [number, number];
+  transfer?: string[];
+}
+
+export interface TransitDetails {
+  line_name: string;
+  operator: string;
+  color: string;
+  headway_min: number;
+  fare_egp: number;
+  transfer_note?: string | null;
+  stops: TransitStopItem[];
+}
+
+export interface TransitLineInfo {
+  id: string;
+  name: string;
+  name_ar?: string;
+  mode: string;
+  operator: string;
+  color: string;
+  direction: string;
+  fare_egp: number;
+  headway_min: number;
+  hours: string;
+  nearest_stop: string;
+  nearest_stop_ar?: string;
+  nearest_stop_coord: [number, number];
+  distance_m: number;
+  nearest_stop_index: number;
+  stops: TransitStopItem[];
+}
+
 export interface RouteResponse {
   preference: RoutePreference;
   activity: ActivityType;
   hour: number;
   real_road_routing?: boolean;
+  crosswalk_shortcuts?: number;
+  uturn_saved_m?: number;
   recommended_mode?: string;
   mode_recommendations?: ModeRecommendation[];
+  transit_details?: TransitDetails | null;
+  turn_by_turn?: TurnStep[];
   runner_summary?: {
     goal: RunnerGoal;
     goal_label: string;

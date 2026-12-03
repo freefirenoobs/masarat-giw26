@@ -22,6 +22,7 @@ from .routing_engine import plan_route
 from .shaded_parking import rank_shaded_parking
 from .siting_b2b import compute_siting_recommendations
 from .solar_engine import cast_building_shadow, haversine_m, solar_position
+from .transit_lines import get_nearby_transit_lines
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
 SEED_PATH = ROOT_DIR / "spatial" / "outputs" / "seed_east_cairo.json"
@@ -32,6 +33,11 @@ STATS_PATH = ROOT_DIR / "spatial" / "outputs" / "greater_cairo_stats.json"
 
 # Instant Greater Cairo landmark gazetteer (zero-latency fallback & boost for Google-Maps search)
 CAIRO_GAZETTEER: List[Dict[str, object]] = [
+    {"name": "AUC Tahrir Campus (Downtown Cairo)", "subtitle": "University • Tahrir / Mohamed Mahmoud St", "coord": [31.2367, 30.0428]},
+    {"name": "Talaat Harb Square & Cairo Bike Dock", "subtitle": "Historic Downtown • Shaded Arcade", "coord": [31.2383, 30.0478]},
+    {"name": "Qasr El Nil Street (Downtown Shaded Walk)", "subtitle": "Commercial • Downtown Cairo", "coord": [31.2405, 30.0468]},
+    {"name": "Abdel Moneim Riad Bus & Microbus Hub", "subtitle": "Central Transit Hub • Tahrir", "coord": [31.2328, 30.0497]},
+    {"name": "Cairo Opera House (Gezira)", "subtitle": "Landmark • Zamalek", "coord": [31.2241, 30.0424]},
     {"name": "GUC — German University in Cairo (Fifth Settlement)", "subtitle": "University • New Cairo", "coord": [31.4415, 29.9868]},
     {"name": "GIU — German International University (New Capital)", "subtitle": "University • NAC", "coord": [31.7180, 30.0095]},
     {"name": "AUC — American University in Cairo (New Cairo)", "subtitle": "University • Fifth Settlement", "coord": [31.4997, 30.0195]},
@@ -312,6 +318,17 @@ def nearby_pois(
             "distance_m": round(d, 0),
         })
     return {"kind": kind, "origin": [round(lon, 6), round(lat, 6)], "results": results}
+
+
+@app.get("/api/v1/transit/lines")
+def nearby_transit_lines(
+    lon: float = Query(31.2367, ge=24.0, le=37.0),
+    lat: float = Query(30.0428, ge=22.0, le=32.0),
+    max_dist_m: float = Query(6000.0, ge=500.0, le=25000.0),
+) -> dict:
+    """List all Cairo Metro, East Nile Monorail, and Bus routes serving the given location with full ordered stops."""
+    lines = get_nearby_transit_lines(lon, lat, max_dist_m=max_dist_m)
+    return {"origin": [round(lon, 6), round(lat, 6)], "lines": lines}
 
 
 @app.get("/api/v1/tiles/buildings/{z}/{x}/{y}.pbf")

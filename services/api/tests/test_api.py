@@ -162,3 +162,19 @@ def test_google_maps_search_and_smart_modes():
     near_w = client.get("/api/v1/nearby?lon=31.4415&lat=29.9868&kind=water&limit=3")
     assert near_w.status_code == 200
     assert len(near_w.json()["results"]) >= 1
+
+    # Verify Cairo Transit Lines explorer + Turn-by-Turn landmark navigation
+    lines_r = client.get("/api/v1/transit/lines?lon=31.2367&lat=30.0428")
+    assert lines_r.status_code == 200
+    lines = lines_r.json()["lines"]
+    assert len(lines) >= 3
+    assert len(lines[0]["stops"]) >= 5
+
+    auc_walk = client.post("/api/v1/route/plan", json={
+        "origin": [31.2367, 30.0428],
+        "destination": [31.2383, 30.0478],
+        "preference": "shaded",
+        "activity": "walk",
+        "hour": 14.0,
+    }).json()
+    assert len(auc_walk["turn_by_turn"]) >= 2

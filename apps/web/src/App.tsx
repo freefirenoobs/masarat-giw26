@@ -7,6 +7,7 @@ import {
   fetchNearby,
   fetchShadedParking,
   fetchSiting,
+  fetchTransitLines,
   planRoute,
   reverseGeocode,
   searchPlaces,
@@ -22,11 +23,13 @@ import type {
   SearchPlace,
   ShadedParkingResponse,
   SitingResponse,
+  TransitLineInfo,
 } from "./types";
 
 type SheetSnap = "peek" | "half" | "full";
 
 const CAIRO_LANDMARKS: Array<{ id: string; label: string; center: [number, number]; zoom: number; bearing: number }> = [
+  { id: "auc_tahrir", label: "AUC Tahrir", center: [31.2367, 30.0442], zoom: 15.8, bearing: -16 },
   { id: "guc", label: "GUC Campus", center: [31.4425, 29.9885], zoom: 15.5, bearing: -20 },
   { id: "teseen", label: "Teseen & Point 90", center: [31.4915, 30.0215], zoom: 15.3, bearing: -15 },
   { id: "downtown", label: "Downtown & Nile", center: [31.2357, 30.0444], zoom: 15.2, bearing: -18 },
@@ -35,22 +38,21 @@ const CAIRO_LANDMARKS: Array<{ id: string; label: string; center: [number, numbe
 ];
 
 const POPULAR_PLACES: SearchPlace[] = [
+  { name: "AUC Tahrir Campus (Mohamed Mahmoud St)", subtitle: "University • Downtown Cairo", coord: [31.2367, 30.0428] },
+  { name: "Talaat Harb Square (Cairo Bike Dock)", subtitle: "Downtown Shaded Arcades • Cairo", coord: [31.2383, 30.0478] },
   { name: "GUC Main Gate (Fifth Settlement)", subtitle: "University • New Cairo", coord: [31.4415, 29.9868] },
   { name: "Arabella Plaza / West Arabella", subtitle: "Commercial • Fifth Settlement", coord: [31.4342, 29.9935] },
   { name: "Point 90 / AUC East Nile Monorail", subtitle: "Monorail & Mall • New Cairo", coord: [31.4945, 30.0206] },
+  { name: "Cairo Tower & Zamalek (Opera Metro)", subtitle: "Landmark • Zamalek", coord: [31.2243, 30.0459] },
   { name: "Cairo Festival City Mall (CFC)", subtitle: "Mall • New Cairo", coord: [31.408, 30.0285] },
-  { name: "Tahrir Square / Sadat Metro", subtitle: "Downtown Cairo • Metro L1/L2", coord: [31.2357, 30.0444] },
   { name: "GIU Campus (New Capital)", subtitle: "University • NAC", coord: [31.718, 30.0095] },
 ];
 
 const QUICK_ROUTES: Array<{ label: string; a: SearchPlace; b: SearchPlace }> = [
-  { label: "GUC -> Arabella", a: POPULAR_PLACES[0], b: POPULAR_PLACES[1] },
-  { label: "GUC -> Point 90 Monorail", a: POPULAR_PLACES[0], b: POPULAR_PLACES[2] },
-  {
-    label: "Tahrir -> Cairo Tower",
-    a: POPULAR_PLACES[4],
-    b: { name: "Cairo Tower & Zamalek", subtitle: "Landmark • Zamalek", coord: [31.2243, 30.0459] },
-  },
+  { label: "AUC Tahrir -> Talaat Harb", a: POPULAR_PLACES[0], b: POPULAR_PLACES[1] },
+  { label: "AUC Tahrir -> Cairo Tower", a: POPULAR_PLACES[0], b: POPULAR_PLACES[5] },
+  { label: "GUC -> Arabella", a: POPULAR_PLACES[2], b: POPULAR_PLACES[3] },
+  { label: "GUC -> Point 90 Monorail", a: POPULAR_PLACES[2], b: POPULAR_PLACES[4] },
 ];
 
 function getMapStyle(mode: BasemapMode): string | maplibregl.StyleSpecification {
@@ -154,15 +156,24 @@ export default function App() {
   const routeRef = useRef<RouteResponse | null>(null);
   const originMarkerRef = useRef<maplibregl.Marker | null>(null);
   const destMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const navMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const selectedTransitLineRef = useRef<TransitLineInfo | null>(null);
   const dragStartYRef = useRef<number | null>(null);
 
   const initial3D = new URLSearchParams(window.location.search).get("view") !== "2d";
   const [is3D, setIs3D] = useState<boolean>(initial3D);
   const [basemap, setBasemap] = useState<BasemapMode>("dark");
-  const [activeLandmark, setActiveLandmark] = useState<string>("guc");
+  const [activeLandmark, setActiveLandmark] = useState<string>("auc_tahrir");
   const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [tab, setTab] = useState<"route" | "parking" | "siting">("route");
+  const [tab, setTab] = useState<"route" | "transit" | "parking" | "siting">("route");
   const [hour, setHour] = useState<number>(14);
+
+  // Live Turn-by-Turn Landmark Navigation + Cairo Transit Lines Explorer state
+  const [navActive, setNavActive] = useState<boolean>(false);
+  const [navStepIdx, setNavStepIdx] = useState<number>(0);
+  const [transitLines, setTransitLines] = useState<TransitLineInfo[]>([]);
+  const [expandedLineId, setExpandedLineId] = useState<string | null>(null);
+  const [selectedTransitLine, setSelectedTransitLine] = useState<TransitLineInfo | null>(null);
 
   // Mobile native bottom sheet & full-screen search modal state
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>("peek");
@@ -420,6 +431,52 @@ export default function App() {
     } else {
       (map.getSource("active-route") as maplibregl.GeoJSONSource).setData(legsFC);
     }
+
+    // 5. Highlighted Cairo Transit Line Preview (Metro / Monorail / Bus Explorer)
+    const tl = selectedTransitLineRef.current;
+    const transitPreviewFC: GeoJSON.FeatureCollection = tl
+      ? {
+          type: "FeatureCollection",
+          features: [
+            {
+              type: "Feature",
+              properties: { color: tl.color, name: tl.name },
+              geometry: { type: "LineString", coordinates: tl.stops.map((s) => s.coord) },
+            },
+            ...tl.stops.map((s) => ({
+              type: "Feature" as const,
+              properties: { color: tl.color, name: s.name },
+              geometry: { type: "Point" as const, coordinates: s.coord },
+            })),
+          ],
+        }
+      : { type: "FeatureCollection", features: [] };
+
+    if (!map.getSource("transit-line-preview")) {
+      map.addSource("transit-line-preview", { type: "geojson", data: transitPreviewFC });
+      map.addLayer({
+        id: "transit-line-preview-stroke",
+        type: "line",
+        source: "transit-line-preview",
+        filter: ["==", ["geometry-type"], "LineString"],
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: { "line-color": ["coalesce", ["get", "color"], "#f59e0b"], "line-width": 6, "line-opacity": 0.9 },
+      });
+      map.addLayer({
+        id: "transit-line-preview-stops",
+        type: "circle",
+        source: "transit-line-preview",
+        filter: ["==", ["geometry-type"], "Point"],
+        paint: {
+          "circle-radius": 7,
+          "circle-color": "#ffffff",
+          "circle-stroke-width": 3,
+          "circle-stroke-color": ["coalesce", ["get", "color"], "#f59e0b"],
+        },
+      });
+    } else {
+      (map.getSource("transit-line-preview") as maplibregl.GeoJSONSource).setData(transitPreviewFC);
+    }
   }, []);
 
   // Initialize MapLibre GL JS 3D map
@@ -427,10 +484,10 @@ export default function App() {
     if (!mapEl.current || mapRef.current) return;
     const map = new maplibregl.Map({
       container: mapEl.current,
-      center: [31.4425, 29.9885],
-      zoom: 15.2,
+      center: [31.2375, 30.0453],
+      zoom: 15.6,
       pitch: initial3D ? 56 : 0,
-      bearing: initial3D ? -20 : 0,
+      bearing: initial3D ? -16 : 0,
       style: getMapStyle("dark"),
       antialias: true,
     });
@@ -588,6 +645,16 @@ export default function App() {
     if (tab === "parking") fetchShadedParking(parkStart, parkEnd).then(setParking);
   }, [tab, parkStart, parkEnd]);
 
+  // Fetch all Greater Cairo Metro / Monorail / Bus lines serving current Start location
+  useEffect(() => {
+    fetchTransitLines(origin.coord[0], origin.coord[1], 5500)
+      .then((lines) => {
+        setTransitLines(lines);
+        if (lines.length && !expandedLineId) setExpandedLineId(lines[0].id);
+      })
+      .catch(() => {});
+  }, [origin.coord]);
+
   useEffect(() => {
     if (tab === "siting") {
       fetchSiting("all").then((s) => {
@@ -597,6 +664,91 @@ export default function App() {
       });
     }
   }, [tab, attachMasaratLayers]);
+
+  const stopNavigation = useCallback(() => {
+    setNavActive(false);
+    setNavStepIdx(0);
+    if (navMarkerRef.current) {
+      navMarkerRef.current.remove();
+      navMarkerRef.current = null;
+    }
+  }, []);
+
+  const goToNavStep = useCallback(
+    (idx: number) => {
+      const steps = routeRef.current?.turn_by_turn || [];
+      if (!steps.length) return;
+      const clamped = Math.max(0, Math.min(idx, steps.length - 1));
+      setNavStepIdx(clamped);
+      const st = steps[clamped];
+      const nextSt = steps[Math.min(clamped + 1, steps.length - 1)];
+      const map = mapRef.current;
+      if (map && st?.coord?.length === 2) {
+        if (!navMarkerRef.current) {
+          navMarkerRef.current = new maplibregl.Marker({ color: "#facc15" }).setLngLat(st.coord).addTo(map);
+        } else {
+          navMarkerRef.current.setLngLat(st.coord);
+        }
+        let bearing = is3DRef.current ? -16 : 0;
+        if (nextSt && nextSt !== st) {
+          const dx = nextSt.coord[0] - st.coord[0];
+          const dy = nextSt.coord[1] - st.coord[1];
+          if (Math.abs(dx) + Math.abs(dy) > 1e-6) {
+            bearing = (Math.atan2(dx, dy) * 180) / Math.PI;
+          }
+        }
+        map.flyTo({
+          center: st.coord,
+          zoom: 17.2,
+          pitch: is3DRef.current ? 62 : 0,
+          bearing,
+          duration: 750,
+        });
+      }
+    },
+    []
+  );
+
+  const startNavigation = useCallback(
+    (stepIdx = 0) => {
+      const steps = routeRef.current?.turn_by_turn || [];
+      if (!steps.length) {
+        showToast("Route steps loading — try again in a second.");
+        return;
+      }
+      setTab("route");
+      setNavActive(true);
+      if (window.innerWidth <= 860) setSheetSnap("peek");
+      goToNavStep(stepIdx);
+      showToast("Live Landmark Navigation Started!");
+    },
+    [goToNavStep, showToast]
+  );
+
+  const previewTransitLine = useCallback(
+    (line: TransitLineInfo | null) => {
+      selectedTransitLineRef.current = line;
+      setSelectedTransitLine(line);
+      attachMasaratLayers(true);
+      const map = mapRef.current;
+      if (map && line && line.stops.length >= 2) {
+        const bounds = new maplibregl.LngLatBounds(line.stops[0].coord, line.stops[0].coord);
+        for (const s of line.stops) bounds.extend(s.coord);
+        map.fitBounds(bounds, {
+          padding: window.innerWidth <= 860 ? { top: 130, bottom: 230, left: 36, right: 36 } : 70,
+          maxZoom: 14.5,
+          duration: 900,
+        });
+        showToast(`Showing ${line.name} (${line.stops.length} stops)`);
+      }
+    },
+    [attachMasaratLayers, showToast]
+  );
+
+  // Stop live navigation automatically if endpoints change
+  useEffect(() => {
+    stopNavigation();
+  }, [origin, dest, stopNavigation]);
 
   // 1-Tap Quick Action: Nearest Public Transport Station or Nearest Water Fountain
   const handleFindNearest = async (kind: "transit" | "water") => {
@@ -708,64 +860,72 @@ export default function App() {
   return (
     <div className="app-shell">
       {/* ===== MOBILE FLOATING TOP SEARCH BAR + 1-TAP QUICK-ACTION STRIP ===== */}
-      <div className="mobile-top-hud">
-        <button
-          className="mobile-search-bar"
-          onClick={() => {
-            setActiveSearchField("dest");
-            setSearchModalOpen(true);
-          }}
-        >
-          <span style={{ fontSize: 18 }}>🔍</span>
-          <div className="mobile-search-routes">
-            <div className="mobile-search-line from">
-              <span style={{ color: "#10b981" }}>●</span> {shortLabel(origin.name)}
+      {!navActive && (
+        <div className="mobile-top-hud">
+          <button
+            className="mobile-search-bar"
+            onClick={() => {
+              setActiveSearchField("dest");
+              setSearchModalOpen(true);
+            }}
+          >
+            <span style={{ fontSize: 18 }}>🔍</span>
+            <div className="mobile-search-routes">
+              <div className="mobile-search-line from">
+                <span style={{ color: "#10b981" }}>●</span> {shortLabel(origin.name)}
+              </div>
+              <div className="mobile-search-line to">
+                <span style={{ color: "#ef4444" }}>●</span> {shortLabel(dest.name)}
+              </div>
             </div>
-            <div className="mobile-search-line to">
-              <span style={{ color: "#ef4444" }}>●</span> {shortLabel(dest.name)}
-            </div>
-          </div>
-          <span style={{ fontSize: 11, color: "#38bdf8", fontWeight: 700 }}>Edit</span>
-        </button>
+            <span style={{ fontSize: 11, color: "#38bdf8", fontWeight: 700 }}>Edit</span>
+          </button>
 
-        <div className="mobile-pill-strip">
-          <button className="map-chip action-transit" onClick={() => handleFindNearest("transit")}>
-            🚆 Nearest Transit
-          </button>
-          <button className="map-chip action-water" onClick={() => handleFindNearest("water")}>
-            💧 Nearest Water
-          </button>
-          <button
-            className="map-chip action-park"
-            onClick={() => {
-              setTab("parking");
-              setSheetSnap("half");
-            }}
-          >
-            🅿️ Shaded Park
-          </button>
-          <button
-            className="map-chip action-run"
-            onClick={() => {
-              setTab("route");
-              setActivity("run");
-              setPreference("clean_air");
-              setSheetSnap("half");
-            }}
-          >
-            🏃 Runner
-          </button>
-          {CAIRO_LANDMARKS.map((lm) => (
+          <div className="mobile-pill-strip">
             <button
-              key={lm.id}
-              className={`map-chip ${activeLandmark === lm.id ? "active" : ""}`}
-              onClick={() => flyToLandmark(lm)}
+              className="map-chip action-transit"
+              onClick={() => {
+                setTab("transit");
+                setSheetSnap("half");
+              }}
             >
-              {lm.label}
+              🚆 Transit Lines
             </button>
-          ))}
+            <button className="map-chip action-water" onClick={() => handleFindNearest("water")}>
+              💧 Nearest Water
+            </button>
+            <button
+              className="map-chip action-park"
+              onClick={() => {
+                setTab("parking");
+                setSheetSnap("half");
+              }}
+            >
+              🅿️ Shaded Park
+            </button>
+            <button
+              className="map-chip action-run"
+              onClick={() => {
+                setTab("route");
+                setActivity("run");
+                setPreference("clean_air");
+                setSheetSnap("half");
+              }}
+            >
+              🏃 Runner
+            </button>
+            {CAIRO_LANDMARKS.map((lm) => (
+              <button
+                key={lm.id}
+                className={`map-chip ${activeLandmark === lm.id ? "active" : ""}`}
+                onClick={() => flyToLandmark(lm)}
+              >
+                {lm.label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* ===== MOBILE FLOATING RIGHT-SIDE MAP FABS (3D / BASEMAP / GPS) ===== */}
       <div className="mobile-fab-stack">
@@ -920,13 +1080,33 @@ export default function App() {
                   : "1.32M 3D Buildings • 217 Stations • 130 Water"}
               </div>
             </div>
-            <button className="sheet-expand-btn" onClick={toggleSheetExpand}>
-              {sheetSnap === "full" ? "▼ Map" : sheetSnap === "half" ? "▲ More" : "▲ Details"}
-            </button>
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              {route?.turn_by_turn?.length ? (
+                <button
+                  className={`start-nav-btn ${navActive ? "stop" : ""}`}
+                  style={{ padding: "6px 11px", fontSize: 12 }}
+                  onClick={() => (navActive ? stopNavigation() : startNavigation(0))}
+                >
+                  {navActive ? "■ End" : "▶ Start"}
+                </button>
+              ) : null}
+              <button className="sheet-expand-btn" onClick={toggleSheetExpand}>
+                {sheetSnap === "full" ? "▼ Map" : sheetSnap === "half" ? "▲ More" : "▲ Info"}
+              </button>
+            </div>
           </div>
 
           <div className="tabs">
             <button className={tab === "route" ? "active" : ""} onClick={() => setTab("route")}>🧭 Go</button>
+            <button
+              className={tab === "transit" ? "active" : ""}
+              onClick={() => {
+                setTab("transit");
+                if (sheetSnap === "peek") setSheetSnap("half");
+              }}
+            >
+              🚆 Transit
+            </button>
             <button
               className={tab === "parking" ? "active" : ""}
               onClick={() => {
@@ -934,7 +1114,7 @@ export default function App() {
                 if (sheetSnap === "peek") setSheetSnap("half");
               }}
             >
-              🅿️ Shaded Park
+              🅿️ Park
             </button>
             <button
               className={tab === "siting" ? "active" : ""}
@@ -943,7 +1123,7 @@ export default function App() {
                 if (sheetSnap === "peek") setSheetSnap("half");
               }}
             >
-              📊 B2B Siting
+              📊 Siting
             </button>
           </div>
         </div>
@@ -989,9 +1169,10 @@ export default function App() {
           </div>
 
           <div className="tabs desktop-only">
-            <button className={tab === "route" ? "active" : ""} onClick={() => setTab("route")}>Navigator</button>
-            <button className={tab === "parking" ? "active" : ""} onClick={() => setTab("parking")}>Shaded Park</button>
-            <button className={tab === "siting" ? "active" : ""} onClick={() => setTab("siting")}>B2B Siting</button>
+            <button className={tab === "route" ? "active" : ""} onClick={() => setTab("route")}>🧭 Go</button>
+            <button className={tab === "transit" ? "active" : ""} onClick={() => setTab("transit")}>🚆 Transit</button>
+            <button className={tab === "parking" ? "active" : ""} onClick={() => setTab("parking")}>🅿️ Park</button>
+            <button className={tab === "siting" ? "active" : ""} onClick={() => setTab("siting")}>📊 Siting</button>
           </div>
 
           {tab === "route" && (
@@ -1225,19 +1406,34 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Route Metrics + Step-by-step Legs + 1-Tap Route to Water */}
+              {/* Route Metrics + Start Navigation + Turn-by-Turn Landmark Steps + Transit Stops */}
               {route && (
                 <div className="card">
                   <div style={{ color: "#34d399", fontWeight: 600, fontSize: 12.5, marginBottom: 4 }}>
                     {routeLoading ? "Routing on real Cairo roads..." : route.recommendation_banner}
                   </div>
                   {route.real_road_routing && (
-                    <small style={{ color: "#7dd3fc", display: "block", marginBottom: 8 }}>
+                    <small style={{ color: "#7dd3fc", display: "block", marginBottom: 6 }}>
                       ✓ Snapped to real OpenStreetMap Cairo roads ({route.total_distance_km} km)
                     </small>
                   )}
 
-                  <div className="metrics">
+                  {route.uturn_saved_m && route.uturn_saved_m >= 50 ? (
+                    <div className="crosswalk-badge">
+                      🚶 Pedestrian street crossing saved {Math.round(route.uturn_saved_m)} m vs. car U-turn!
+                    </div>
+                  ) : null}
+
+                  {route.turn_by_turn && route.turn_by_turn.length > 0 && (
+                    <button
+                      className={`start-nav-btn full ${navActive ? "stop" : ""}`}
+                      onClick={() => (navActive ? stopNavigation() : startNavigation(0))}
+                    >
+                      {navActive ? "■ Stop Turn-by-Turn Navigation" : "▶ Start Navigation (Landmark Guidance)"}
+                    </button>
+                  )}
+
+                  <div className="metrics" style={{ marginTop: 8 }}>
                     <div className="metric-box">
                       <small>Feels-Like (Route vs Sun)</small>
                       <div className="metric-val">{route.thermal_comfort.route_feels_like_c}°C</div>
@@ -1262,6 +1458,38 @@ export default function App() {
                     </div>
                   </div>
 
+                  {route.transit_details && (
+                    <div className="transit-line-card">
+                      <span className="transit-pill" style={{ background: route.transit_details.color }}>
+                        {route.transit_details.line_name}
+                      </span>
+                      <div style={{ fontSize: 11.5, color: "#cbd5e1", marginTop: 2 }}>
+                        {route.transit_details.operator} · Every {route.transit_details.headway_min} min · ~{route.transit_details.fare_egp} EGP
+                      </div>
+                      {route.transit_details.transfer_note && (
+                        <div style={{ fontSize: 11.5, color: "#fde047", marginTop: 3 }}>
+                          🔄 {route.transit_details.transfer_note}
+                        </div>
+                      )}
+                      <div className="transit-stop-list" style={{ borderLeftColor: route.transit_details.color }}>
+                        {route.transit_details.stops.map((st, idx) => (
+                          <div key={idx} className="transit-stop-row">
+                            <span>
+                              {idx === 0 ? "🟢 Board: " : idx === route.transit_details!.stops.length - 1 ? "🔴 Alight: " : "• "}
+                              {st.name}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                      <button
+                        className="route-here-inline"
+                        onClick={() => setTab("transit")}
+                      >
+                        🚆 Explore All Cairo Metro, Monorail & Bus Lines
+                      </button>
+                    </div>
+                  )}
+
                   <div style={{ marginTop: 8 }}>
                     {route.legs.map((leg, i) => (
                       <div key={i} className="leg-item">
@@ -1275,6 +1503,30 @@ export default function App() {
                       </div>
                     ))}
                   </div>
+
+                  {route.turn_by_turn && route.turn_by_turn.length > 0 && (
+                    <div style={{ marginTop: 10 }}>
+                      <label>🧭 Turn-by-Turn Landmark Directions (Tap Any Step)</label>
+                      <div className="tbt-list">
+                        {route.turn_by_turn.map((st, idx) => (
+                          <button
+                            key={idx}
+                            className={`tbt-step ${navActive && navStepIdx === idx ? "active" : ""}`}
+                            onClick={() => startNavigation(idx)}
+                          >
+                            <span style={{ fontSize: 16 }}>{st.icon}</span>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{ fontWeight: 700 }}>
+                                {st.instruction}{" "}
+                                {st.distance_m > 0 ? <span style={{ color: "#34d399" }}>({st.distance_m} m)</span> : null}
+                              </div>
+                              {st.landmark && <div className="tbt-step-landmark">📍 {st.landmark}</div>}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {route.nearest_water_fountain && (
                     <div className="metric-box" style={{ marginTop: 8 }}>
@@ -1303,6 +1555,117 @@ export default function App() {
                 </div>
               )}
             </>
+          )}
+
+          {tab === "transit" && (
+            <div className="card">
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                <div>
+                  <strong>🚆 Public Transit Near {shortLabel(origin.name)}</strong>
+                  <small style={{ display: "block", color: "#94a3b8", marginTop: 2 }}>
+                    Metro, East Nile Monorail & Buses serving your area — tap any line to see every stop.
+                  </small>
+                </div>
+                {selectedTransitLine && (
+                  <button className="icon-btn" style={{ fontSize: 11, padding: "4px 8px" }} onClick={() => previewTransitLine(null)}>
+                    Clear
+                  </button>
+                )}
+              </div>
+
+              {transitLines.length === 0 ? (
+                <div className="metric-box" style={{ marginTop: 10 }}>
+                  No rapid transit lines within 5.5 km of this pin. Tap GPS or pick Downtown / GUC / Point 90.
+                </div>
+              ) : (
+                transitLines.map((line) => {
+                  const isExpanded = expandedLineId === line.id;
+                  const isPreviewed = selectedTransitLine?.id === line.id;
+                  return (
+                    <div key={line.id} className="transit-line-card" style={{ borderColor: isPreviewed ? line.color : "#1e293b" }}>
+                      <div className="transit-line-head">
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <span className="transit-pill" style={{ background: line.color }}>
+                            {line.mode} · ~{line.fare_egp} EGP · Every {line.headway_min} min
+                          </span>
+                          <div style={{ fontWeight: 700, fontSize: 13 }}>{line.name}</div>
+                          <div style={{ fontSize: 11.5, color: "#94a3b8", marginTop: 2 }}>{line.direction}</div>
+                          <div style={{ fontSize: 11.5, color: "#34d399", marginTop: 4 }}>
+                            📍 Nearest Stop: <strong>{line.nearest_stop}</strong> ({Math.round(line.distance_m)} m)
+                          </div>
+                        </div>
+                      </div>
+
+                      <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
+                        <button
+                          className="transit-stop-btn"
+                          onClick={() => setExpandedLineId(isExpanded ? null : line.id)}
+                        >
+                          {isExpanded ? `▲ Hide Stops (${line.stops.length})` : `▼ All ${line.stops.length} Stops`}
+                        </button>
+                        <button
+                          className="transit-stop-btn"
+                          style={isPreviewed ? { background: line.color, color: "#fff", borderColor: line.color } : undefined}
+                          onClick={() => previewTransitLine(isPreviewed ? null : line)}
+                        >
+                          {isPreviewed ? "✓ Shown on Map" : "🗺️ Show Line"}
+                        </button>
+                        <button
+                          className="transit-stop-btn"
+                          onClick={() => {
+                            routeToPlace(
+                              {
+                                name: line.nearest_stop,
+                                subtitle: `${line.name} • ${line.operator}`,
+                                coord: line.nearest_stop_coord,
+                              },
+                              "walk",
+                              "shaded"
+                            );
+                            showToast(`Walking to ${line.nearest_stop}`);
+                          }}
+                        >
+                          🚶 Walk to Stop
+                        </button>
+                      </div>
+
+                      {isExpanded && (
+                        <div className="transit-stop-list" style={{ borderLeftColor: line.color }}>
+                          {line.stops.map((st, sIdx) => (
+                            <div
+                              key={sIdx}
+                              className={`transit-stop-row ${sIdx === line.nearest_stop_index ? "nearest" : ""}`}
+                            >
+                              <span>
+                                {sIdx === line.nearest_stop_index ? "📍 " : "• "}
+                                {st.name}
+                                {st.transfer?.length ? " 🔄" : ""}
+                              </span>
+                              <button
+                                className="transit-stop-btn"
+                                onClick={() => {
+                                  routeToPlace(
+                                    {
+                                      name: st.name,
+                                      subtitle: `${line.name} Station`,
+                                      coord: st.coord,
+                                    },
+                                    "auto"
+                                  );
+                                  showToast(`Routing to ${st.name}`);
+                                }}
+                              >
+                                🧭 Go
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
           )}
 
           {tab === "parking" && (
@@ -1390,6 +1753,48 @@ export default function App() {
             </button>
           ))}
         </div>
+
+        {navActive && route?.turn_by_turn && route.turn_by_turn[navStepIdx] && (() => {
+          const st = route.turn_by_turn![navStepIdx];
+          const totalSteps = route.turn_by_turn!.length;
+          return (
+            <div className="nav-hud">
+              <div className="nav-hud-main">
+                <div className="nav-hud-icon">{st.icon}</div>
+                <div className="nav-hud-text">
+                  <div className="nav-hud-step-meta">
+                    Step {navStepIdx + 1} of {totalSteps}
+                    {st.distance_m > 0 ? ` · ${st.distance_m} m` : ""}
+                    {st.is_shaded ? " · 🌤️ Shaded Street" : ""}
+                  </div>
+                  <div className="nav-hud-instruction">{st.instruction}</div>
+                  {st.landmark && <div className="nav-hud-landmark">📍 {st.landmark}</div>}
+                </div>
+              </div>
+              <div className="nav-hud-controls">
+                <div style={{ display: "flex", gap: 6 }}>
+                  <button
+                    className="nav-hud-btn"
+                    disabled={navStepIdx <= 0}
+                    onClick={() => goToNavStep(navStepIdx - 1)}
+                  >
+                    ◀ Prev
+                  </button>
+                  <button
+                    className="nav-hud-btn"
+                    disabled={navStepIdx >= totalSteps - 1}
+                    onClick={() => goToNavStep(navStepIdx + 1)}
+                  >
+                    Next ▶
+                  </button>
+                </div>
+                <button className="nav-hud-btn exit" onClick={stopNavigation}>
+                  ✕ End Nav
+                </button>
+              </div>
+            </div>
+          );
+        })()}
 
         {toast && <div className="toast-banner">{toast}</div>}
 
