@@ -13,6 +13,14 @@ import {
   searchPlaces,
 } from "./api";
 import { buildViewportShadowsGeoJSON } from "./shadowEngine";
+import { buildGizaPyramidsGeoJSON, GIZA_PYRAMIDS_MASK } from "./pyramids3d";
+import {
+  bearingDeg,
+  evaluatePositionOnRoute,
+  evaluateTurnStep,
+  haversineMeters,
+  speakInstruction,
+} from "./liveNav";
 import type {
   ActivityType,
   BasemapMode,
@@ -164,6 +172,14 @@ export default function App() {
   const shadowTimerRef = useRef<number | null>(null);
   const arrowAnimRef = useRef<number | null>(null);
   const dragStartYRef = useRef<number | null>(null);
+  const navWatchIdRef = useRef<number | null>(null);
+  const navSimTimerRef = useRef<number | null>(null);
+  const lastRerouteAtRef = useRef<number>(0);
+  const navStepIdxRef = useRef<number>(0);
+  const navLiveCoordRef = useRef<[number, number] | null>(null);
+  const navVoiceOnRef = useRef<boolean>(true);
+  const navAutoFollowRef = useRef<boolean>(true);
+  const navGpsModeRef = useRef<"live" | "preview" | "simulating">("live");
 
   const initial3D = new URLSearchParams(window.location.search).get("view") !== "2d";
   const [is3D, setIs3D] = useState<boolean>(initial3D);
@@ -193,6 +209,12 @@ export default function App() {
   // Live Turn-by-Turn Landmark Navigation + Cairo Transit Lines Explorer state
   const [navActive, setNavActive] = useState<boolean>(false);
   const [navStepIdx, setNavStepIdx] = useState<number>(0);
+  const [navGpsMode, setNavGpsMode] = useState<"live" | "preview" | "simulating">("live");
+  const [navRerouting, setNavRerouting] = useState<boolean>(false);
+  const [navLiveDistM, setNavLiveDistM] = useState<number | null>(null);
+  const [navRemainingM, setNavRemainingM] = useState<number | null>(null);
+  const [navVoiceOn, setNavVoiceOn] = useState<boolean>(true);
+  const [navArrived, setNavArrived] = useState<boolean>(false);
   const [transitLines, setTransitLines] = useState<TransitLineInfo[]>([]);
   const [expandedLineId, setExpandedLineId] = useState<string | null>(null);
   const [selectedTransitLine, setSelectedTransitLine] = useState<TransitLineInfo | null>(null);
@@ -417,6 +439,7 @@ export default function App() {
           source: "cairo-3d-tiles",
           "source-layer": "buildings",
           minzoom: 13,
+          filter: ["!", ["within", GIZA_PYRAMIDS_MASK]],
           layout: { visibility: is3DRef.current ? "none" : "visible" },
           paint: {
             "fill-color": "#38bdf8",
@@ -430,6 +453,7 @@ export default function App() {
           source: "cairo-3d-tiles",
           "source-layer": "buildings",
           minzoom: 13,
+          filter: ["!", ["within", GIZA_PYRAMIDS_MASK]],
           layout: { visibility: vis },
           paint: {
             "fill-extrusion-color": [
@@ -459,6 +483,27 @@ export default function App() {
           "fill-extrusion-color": "#38bdf8",
           "fill-extrusion-height": ["get", "height_m"],
           "fill-extrusion-opacity": 0.85,
+        },
+      });
+    }
+
+    // 2b. Realistic Stepped 3D Giza Pyramids (replaces flat cube footprints on Giza Plateau)
+    if (!map.getSource("giza-pyramids")) {
+      map.addSource("giza-pyramids", {
+        type: "geojson",
+        data: buildGizaPyramidsGeoJSON(),
+      });
+      map.addLayer({
+        id: "giza-pyramids-3d",
+        type: "fill-extrusion",
+        source: "giza-pyramids",
+        layout: { visibility: vis },
+        paint: {
+          "fill-extrusion-color": ["get", "color"],
+          "fill-extrusion-base": ["get", "base"],
+          "fill-extrusion-height": ["get", "height"],
+          "fill-extrusion-opacity": 0.96,
+          "fill-extrusion-vertical-gradient": true,
         },
       });
     }
@@ -612,10 +657,12 @@ export default function App() {
     if (!mapEl.current || mapRef.current) return;
     if (maplibregl.getRTLTextPluginStatus() === "unavailable") {
       try {
-        maplibregl.setRTLTextPlugin(
-          `${window.location.origin}/mapbox-gl-rtl-text.js`,
-          true
-        );
+        void Promise.resolve(
+          maplibregl.setRTLTextPlugin(
+            `${window.location.origin}/mapbox-gl-rtl-text.js`,
+            true
+          )
+        ).catch(() => {});
       } catch {
         // Ignore if already registered
       }
@@ -864,6 +911,7 @@ export default function App() {
     if (map.getLayer("cairo-buildings-3d")) map.setLayoutProperty("cairo-buildings-3d", "visibility", vis);
     if (map.getLayer("cairo-buildings-2d")) map.setLayoutProperty("cairo-buildings-2d", "visibility", vis2D);
     if (map.getLayer("buildings-3d")) map.setLayoutProperty("buildings-3d", "visibility", vis);
+    if (map.getLayer("giza-pyramids-3d")) map.setLayoutProperty("giza-pyramids-3d", "visibility", vis);
     scheduleShadowRefresh(120);
   }, [is3D, scheduleShadowRefresh]);
 
@@ -891,49 +939,314 @@ export default function App() {
     }
   }, [tab, attachMasaratLayers]);
 
+  useEffect(() => {
+    navVoiceOnRef.current = navVoiceOn;
+  }, [navVoiceOn]);
+
+  useEffect(() => {
+    navStepIdxRef.current = navStepIdx;
+  }, [navStepIdx]);
+
+  useEffect(() => {
+    navGpsModeRef.current = navGpsMode;
+  }, [navGpsMode]);
+
+  const placeNavPuck = useCallback((coord: [number, number]) => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (!navMarkerRef.current) {
+      const el = document.createElement("div");
+      el.className = "gps-puck-marker";
+      el.innerHTML = '<div class="gps-puck-pulse"></div><div class="gps-puck-dot"></div>';
+      navMarkerRef.current = new maplibregl.Marker({ element: el }).setLngLat(coord).addTo(map);
+    } else {
+      navMarkerRef.current.setLngLat(coord);
+    }
+  }, []);
+
+  const stopNavSimulation = useCallback(() => {
+    if (navSimTimerRef.current !== null) {
+      window.clearInterval(navSimTimerRef.current);
+      navSimTimerRef.current = null;
+    }
+  }, []);
+
   const stopNavigation = useCallback(() => {
+    if (navWatchIdRef.current !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(navWatchIdRef.current);
+      navWatchIdRef.current = null;
+    }
+    stopNavSimulation();
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore
+      }
+    }
     setNavActive(false);
     setNavStepIdx(0);
+    setNavRerouting(false);
+    setNavLiveDistM(null);
+    setNavRemainingM(null);
+    setNavArrived(false);
+    setNavGpsMode("live");
+    navLiveCoordRef.current = null;
+    navAutoFollowRef.current = true;
     if (navMarkerRef.current) {
       navMarkerRef.current.remove();
       navMarkerRef.current = null;
     }
-  }, []);
+  }, [stopNavSimulation]);
 
   const goToNavStep = useCallback(
-    (idx: number) => {
+    (idx: number, announce = false) => {
       const steps = routeRef.current?.turn_by_turn || [];
       if (!steps.length) return;
       const clamped = Math.max(0, Math.min(idx, steps.length - 1));
       setNavStepIdx(clamped);
+      navStepIdxRef.current = clamped;
       const st = steps[clamped];
       const nextSt = steps[Math.min(clamped + 1, steps.length - 1)];
       const map = mapRef.current;
       if (map && st?.coord?.length === 2) {
-        if (!navMarkerRef.current) {
-          navMarkerRef.current = new maplibregl.Marker({ color: "#facc15" }).setLngLat(st.coord).addTo(map);
-        } else {
-          navMarkerRef.current.setLngLat(st.coord);
-        }
+        placeNavPuck(st.coord);
+        navLiveCoordRef.current = st.coord;
         let bearing = is3DRef.current ? -16 : 0;
         if (nextSt && nextSt !== st) {
-          const dx = nextSt.coord[0] - st.coord[0];
-          const dy = nextSt.coord[1] - st.coord[1];
-          if (Math.abs(dx) + Math.abs(dy) > 1e-6) {
-            bearing = (Math.atan2(dx, dy) * 180) / Math.PI;
-          }
+          bearing = bearingDeg(st.coord, nextSt.coord);
         }
         map.flyTo({
           center: st.coord,
-          zoom: 17.2,
+          zoom: 17.4,
           pitch: is3DRef.current ? 62 : 0,
           bearing,
-          duration: 750,
+          duration: 700,
         });
       }
+      if (announce && navVoiceOnRef.current && st?.instruction) {
+        speakInstruction(st.instruction);
+      }
     },
-    []
+    [placeNavPuck]
   );
+
+  // Live Google-Maps-style GPS watcher & automatic off-route rerouting during active navigation
+  useEffect(() => {
+    if (!navActive) return;
+    if (!navigator.geolocation) {
+      setNavGpsMode("preview");
+      return;
+    }
+
+    const triggerLiveReroute = async (liveCoord: [number, number]) => {
+      lastRerouteAtRef.current = Date.now();
+      setNavRerouting(true);
+      showToast("🔄 Off route — recalculating fastest shaded path...");
+      if (navVoiceOnRef.current) speakInstruction("Off route. Recalculating.");
+      try {
+        const res = await planRoute({
+          origin: liveCoord,
+          destination: dest.coord,
+          preference,
+          activity,
+          weather_mode: weatherMode,
+          hour: effectiveSliderHour,
+          runner_settings: activity === "run" ? runnerSettings : undefined,
+        });
+        setRoute(res);
+        routeRef.current = res;
+        attachMasaratLayers();
+        setNavStepIdx(0);
+        navStepIdxRef.current = 0;
+        setNavArrived(false);
+        const firstStep = res.turn_by_turn?.[0];
+        if (firstStep) {
+          showToast(`New route: ${firstStep.instruction}`);
+          if (navVoiceOnRef.current) speakInstruction(`New route. ${firstStep.instruction}`);
+        }
+      } catch {
+        showToast("Reroute failed — keeping current path.");
+      } finally {
+        setNavRerouting(false);
+      }
+    };
+
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        if (navGpsModeRef.current === "simulating") return;
+        const liveCoord: [number, number] = [
+          Number(pos.coords.longitude.toFixed(6)),
+          Number(pos.coords.latitude.toFixed(6)),
+        ];
+        const curRoute = routeRef.current;
+        const routeCoords = (curRoute?.geojson?.geometry?.coordinates || []) as Array<[number, number]>;
+        const steps = curRoute?.turn_by_turn || [];
+        if (routeCoords.length < 2 || !steps.length) return;
+
+        const { offRouteMeters, remainingMeters, forwardBearing } = evaluatePositionOnRoute(
+          liveCoord,
+          routeCoords
+        );
+        const distFromStart = haversineMeters(liveCoord, origin.coord);
+        const isAtTrip =
+          origin.subtitle === "Live GPS" || offRouteMeters <= 400 || distFromStart <= 400;
+
+        if (!isAtTrip) {
+          if (navGpsModeRef.current !== "preview") {
+            setNavGpsMode("preview");
+          }
+          return;
+        }
+
+        setNavGpsMode("live");
+        navLiveCoordRef.current = liveCoord;
+        placeNavPuck(liveCoord);
+        setNavRemainingM(remainingMeters);
+
+        const stepEval = evaluateTurnStep(liveCoord, steps, navStepIdxRef.current);
+        setNavLiveDistM(stepEval.distToNextManeuverM);
+
+        if (stepEval.arrived) {
+          if (!navArrived) {
+            setNavArrived(true);
+            showToast(`🎉 You have arrived at ${shortLabel(dest.name)}!`);
+            if (navVoiceOnRef.current) speakInstruction(`You have arrived at ${shortLabel(dest.name)}.`);
+          }
+        } else if (stepEval.stepIdx !== navStepIdxRef.current) {
+          setNavStepIdx(stepEval.stepIdx);
+          navStepIdxRef.current = stepEval.stepIdx;
+          const nextInstruction = steps[stepEval.stepIdx]?.instruction;
+          if (nextInstruction && navVoiceOnRef.current) {
+            speakInstruction(nextInstruction);
+          }
+        }
+
+        // Smooth 3D follow-cam rotated in heading of travel
+        const map = mapRef.current;
+        if (map && navAutoFollowRef.current) {
+          const heading =
+            typeof pos.coords.heading === "number" && !Number.isNaN(pos.coords.heading) && pos.coords.heading >= 0
+              ? pos.coords.heading
+              : forwardBearing ?? (is3DRef.current ? -16 : 0);
+          map.easeTo({
+            center: liveCoord,
+            zoom: 17.6,
+            pitch: is3DRef.current ? 62 : 0,
+            bearing: heading,
+            duration: 600,
+          });
+        }
+
+        // Automatic Google-Maps-style off-route rerouting (> 45 m off path, 6s cooldown)
+        if (offRouteMeters > 45 && Date.now() - lastRerouteAtRef.current > 6000) {
+          void triggerLiveReroute(liveCoord);
+        }
+      },
+      () => {
+        if (navGpsModeRef.current !== "simulating") {
+          setNavGpsMode("preview");
+        }
+      },
+      { enableHighAccuracy: true, maximumAge: 1500, timeout: 10000 }
+    );
+
+    navWatchIdRef.current = watchId;
+    return () => {
+      navigator.geolocation.clearWatch(watchId);
+      if (navWatchIdRef.current === watchId) navWatchIdRef.current = null;
+    };
+  }, [
+    navActive,
+    origin,
+    dest,
+    preference,
+    activity,
+    weatherMode,
+    effectiveSliderHour,
+    runnerSettings,
+    attachMasaratLayers,
+    placeNavPuck,
+    showToast,
+    navArrived,
+  ]);
+
+  const toggleNavSimulation = useCallback(() => {
+    if (navGpsModeRef.current === "simulating") {
+      stopNavSimulation();
+      setNavGpsMode("preview");
+      showToast("Walk simulation paused.");
+      return;
+    }
+    const curRoute = routeRef.current;
+    const coords = (curRoute?.geojson?.geometry?.coordinates || []) as Array<[number, number]>;
+    const steps = curRoute?.turn_by_turn || [];
+    if (coords.length < 2 || !steps.length) return;
+
+    // Resample polyline into smooth ~15m walkthrough points
+    const track: Array<[number, number]> = [coords[0]];
+    for (let i = 0; i < coords.length - 1; i++) {
+      const segM = haversineMeters(coords[i], coords[i + 1]);
+      const pieces = Math.max(1, Math.round(segM / 15));
+      for (let k = 1; k <= pieces; k++) {
+        const f = k / pieces;
+        track.push([
+          coords[i][0] + (coords[i + 1][0] - coords[i][0]) * f,
+          coords[i][1] + (coords[i + 1][1] - coords[i][1]) * f,
+        ]);
+      }
+    }
+
+    stopNavSimulation();
+    setNavGpsMode("simulating");
+    setNavArrived(false);
+    navAutoFollowRef.current = true;
+    showToast("▶ Live 3D Walk Simulation Started");
+
+    let ptIdx = 0;
+    const advanceSim = () => {
+      if (ptIdx >= track.length) {
+        stopNavSimulation();
+        setNavArrived(true);
+        setNavGpsMode("preview");
+        showToast(`🎉 Arrived at ${shortLabel(dest.name)}!`);
+        if (navVoiceOnRef.current) speakInstruction(`You have arrived at ${shortLabel(dest.name)}.`);
+        return;
+      }
+      const coord = track[ptIdx];
+      const nextCoord = track[Math.min(ptIdx + 1, track.length - 1)];
+      navLiveCoordRef.current = coord;
+      placeNavPuck(coord);
+
+      const { remainingMeters, forwardBearing } = evaluatePositionOnRoute(coord, coords);
+      setNavRemainingM(remainingMeters);
+      const stepEval = evaluateTurnStep(coord, steps, navStepIdxRef.current);
+      setNavLiveDistM(stepEval.distToNextManeuverM);
+      if (stepEval.stepIdx !== navStepIdxRef.current) {
+        setNavStepIdx(stepEval.stepIdx);
+        navStepIdxRef.current = stepEval.stepIdx;
+        const instr = steps[stepEval.stepIdx]?.instruction;
+        if (instr && navVoiceOnRef.current) speakInstruction(instr);
+      }
+
+      const map = mapRef.current;
+      if (map && navAutoFollowRef.current) {
+        const heading =
+          coord !== nextCoord ? bearingDeg(coord, nextCoord) : forwardBearing ?? (is3DRef.current ? -16 : 0);
+        map.easeTo({
+          center: coord,
+          zoom: 17.6,
+          pitch: is3DRef.current ? 62 : 0,
+          bearing: heading,
+          duration: 550,
+        });
+      }
+      ptIdx += 1;
+    };
+
+    advanceSim();
+    navSimTimerRef.current = window.setInterval(advanceSim, 650);
+  }, [dest.name, placeNavPuck, showToast, stopNavSimulation]);
 
   const startNavigation = useCallback(
     (stepIdx = 0) => {
@@ -944,9 +1257,12 @@ export default function App() {
       }
       setTab("route");
       setNavActive(true);
+      setNavArrived(false);
+      setNavRerouting(false);
+      navAutoFollowRef.current = true;
       if (window.innerWidth <= 860) setSheetSnap("peek");
-      goToNavStep(stepIdx);
-      showToast("Live Landmark Navigation Started!");
+      goToNavStep(stepIdx, true);
+      showToast("🧭 Live 3D Navigation Started (GPS Auto-Track & Reroute ON)");
     },
     [goToNavStep, showToast]
   );
@@ -2118,39 +2434,95 @@ export default function App() {
         {navActive && route?.turn_by_turn && route.turn_by_turn[navStepIdx] && (() => {
           const st = route.turn_by_turn![navStepIdx];
           const totalSteps = route.turn_by_turn!.length;
+          const displayDistM = navLiveDistM !== null ? navLiveDistM : st.distance_m;
+          const remMin = navRemainingM !== null ? Math.max(1, Math.round(navRemainingM / 80)) : null;
           return (
             <div className="nav-hud">
+              <div className="nav-status-strip">
+                <span className={`nav-status-pill ${navRerouting ? "rerouting" : navGpsMode}`}>
+                  {navRerouting
+                    ? "🔄 Rerouting..."
+                    : navArrived
+                      ? "🎉 Arrived"
+                      : navGpsMode === "live"
+                        ? "🟢 LIVE GPS · Auto-Reroute"
+                        : navGpsMode === "simulating"
+                          ? "▶ Live 3D Simulation"
+                          : "📍 Preview Mode (Not at Start)"}
+                </span>
+                {navRemainingM !== null && !navArrived && (
+                  <span className="nav-rem-chip">
+                    {navRemainingM >= 1000
+                      ? `${(navRemainingM / 1000).toFixed(1)} km`
+                      : `${navRemainingM} m`}{" "}
+                    left{remMin ? ` · ~${remMin} min` : ""}
+                  </span>
+                )}
+              </div>
               <div className="nav-hud-main">
-                <div className="nav-hud-icon">{st.icon}</div>
+                <div className="nav-hud-icon">{navArrived ? "🏁" : st.icon}</div>
                 <div className="nav-hud-text">
                   <div className="nav-hud-step-meta">
                     Step {navStepIdx + 1} of {totalSteps}
-                    {st.distance_m > 0 ? ` · ${st.distance_m} m` : ""}
-                    {st.is_shaded ? " · 🌤️ Shaded Street" : ""}
+                    {displayDistM > 0 ? ` · In ${displayDistM} m` : ""}
+                    {st.is_shaded ? " · 🌤️ Shaded" : ""}
                   </div>
-                  <div className="nav-hud-instruction">{st.instruction}</div>
-                  {st.landmark && <div className="nav-hud-landmark">📍 {st.landmark}</div>}
+                  <div className="nav-hud-instruction">
+                    {navArrived ? `Arrived at ${shortLabel(dest.name)}` : st.instruction}
+                  </div>
+                  {st.landmark && !navArrived && <div className="nav-hud-landmark">📍 {st.landmark}</div>}
                 </div>
               </div>
               <div className="nav-hud-controls">
-                <div style={{ display: "flex", gap: 6 }}>
+                <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
                   <button
                     className="nav-hud-btn"
                     disabled={navStepIdx <= 0}
-                    onClick={() => goToNavStep(navStepIdx - 1)}
+                    onClick={() => {
+                      stopNavSimulation();
+                      goToNavStep(navStepIdx - 1, true);
+                    }}
                   >
                     ◀ Prev
                   </button>
                   <button
                     className="nav-hud-btn"
                     disabled={navStepIdx >= totalSteps - 1}
-                    onClick={() => goToNavStep(navStepIdx + 1)}
+                    onClick={() => {
+                      stopNavSimulation();
+                      goToNavStep(navStepIdx + 1, true);
+                    }}
                   >
                     Next ▶
                   </button>
+                  <button
+                    className={`nav-hud-btn ${navGpsMode === "simulating" ? "active" : ""}`}
+                    onClick={toggleNavSimulation}
+                    title="Watch live 3D turn-by-turn walkthrough"
+                  >
+                    {navGpsMode === "simulating" ? "⏸ Pause" : "▶ Simulate"}
+                  </button>
+                  <button
+                    className={`nav-hud-btn ${navVoiceOn ? "active" : ""}`}
+                    onClick={() => setNavVoiceOn((v) => !v)}
+                    title="Toggle spoken turn-by-turn directions"
+                  >
+                    {navVoiceOn ? "🔊" : "🔇"}
+                  </button>
+                  <button
+                    className="nav-hud-btn"
+                    onClick={() => {
+                      navAutoFollowRef.current = true;
+                      const c = navLiveCoordRef.current || st.coord;
+                      mapRef.current?.flyTo({ center: c, zoom: 17.6, pitch: is3DRef.current ? 62 : 0, duration: 500 });
+                    }}
+                    title="Re-center on live GPS position"
+                  >
+                    📍
+                  </button>
                 </div>
                 <button className="nav-hud-btn exit" onClick={stopNavigation}>
-                  ✕ End Nav
+                  ✕ End
                 </button>
               </div>
             </div>
