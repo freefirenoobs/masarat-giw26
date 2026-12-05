@@ -13,7 +13,7 @@ import {
   searchPlaces,
 } from "./api";
 import { buildViewportShadowsGeoJSON } from "./shadowEngine";
-import { buildGizaPyramidsGeoJSON, GIZA_PYRAMIDS_MASK } from "./pyramids3d";
+import { buildGizaPyramidsGeoJSON } from "./pyramids3d";
 import {
   bearingDeg,
   evaluatePositionOnRoute,
@@ -439,7 +439,6 @@ export default function App() {
           source: "cairo-3d-tiles",
           "source-layer": "buildings",
           minzoom: 13,
-          filter: ["!", ["within", GIZA_PYRAMIDS_MASK]],
           layout: { visibility: is3DRef.current ? "none" : "visible" },
           paint: {
             "fill-color": "#38bdf8",
@@ -453,7 +452,6 @@ export default function App() {
           source: "cairo-3d-tiles",
           "source-layer": "buildings",
           minzoom: 13,
-          filter: ["!", ["within", GIZA_PYRAMIDS_MASK]],
           layout: { visibility: vis },
           paint: {
             "fill-extrusion-color": [
@@ -650,6 +648,15 @@ export default function App() {
 
     // Trigger live viewport + full-path 3D shadow projection
     scheduleShadowRefresh(60);
+
+    // Hide raw flat-topped pyramid cubes (h >= 45m) when viewing Giza Plateau so stepped 3D pyramids stand cleanly
+    const c = map.getCenter();
+    const inGizaPlateau = c.lng >= 31.11 && c.lng <= 31.155 && c.lat >= 29.955 && c.lat <= 29.995;
+    const gizaFilter: maplibregl.FilterSpecification | null = inGizaPlateau
+      ? ["<", ["coalesce", ["get", "h"], 12], 45]
+      : null;
+    if (map.getLayer("cairo-buildings-3d")) map.setFilter("cairo-buildings-3d", gizaFilter);
+    if (map.getLayer("cairo-buildings-2d")) map.setFilter("cairo-buildings-2d", gizaFilter);
   }, [scheduleShadowRefresh]);
 
   // Initialize MapLibre GL JS 3D map (with Arabic RTL text plugin + animated route dashes)
@@ -678,7 +685,16 @@ export default function App() {
     });
     map.addControl(new maplibregl.NavigationControl(), "top-right");
     map.on("style.load", () => attachMasaratLayers(true));
-    map.on("moveend", () => scheduleShadowRefresh(70));
+    map.on("moveend", () => {
+      scheduleShadowRefresh(70);
+      const c = map.getCenter();
+      const inGiza = c.lng >= 31.11 && c.lng <= 31.155 && c.lat >= 29.955 && c.lat <= 29.995;
+      const gizaFilter: maplibregl.FilterSpecification | null = inGiza
+        ? ["<", ["coalesce", ["get", "h"], 12], 45]
+        : null;
+      if (map.getLayer("cairo-buildings-3d")) map.setFilter("cairo-buildings-3d", gizaFilter);
+      if (map.getLayer("cairo-buildings-2d")) map.setFilter("cairo-buildings-2d", gizaFilter);
+    });
     map.on("sourcedata", (e) => {
       if (e.sourceId === "cairo-3d-tiles" && e.isSourceLoaded) {
         scheduleShadowRefresh(90);
