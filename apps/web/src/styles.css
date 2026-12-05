@@ -1717,3 +1717,587 @@ input[type="range"] {
   white-space: pre-wrap;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
+
+/* ===== MINIMALIST UI LAYOUT HELPERS & APPLE/GOOGLE-MAPS LIGHT THEME ===== */
+.brand-sub {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.quick-actions-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.quick-action-btn.park {
+  background: rgba(168, 85, 247, 0.14);
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  color: #d8b4fe;
+}
+
+.preset-strip {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.preset-chip {
+  flex: 1;
+  min-width: 140px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  border: 1px solid #334155;
+  background: #0b1220;
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.route-sub-banner {
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+
+.water-inline-row {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.accordion-card {
+  padding: 10px 12px !important;
+}
+
+.drawer-toggle {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.drawer-meta {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.drawer-body {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #1e293b;
+}
+
+/* ----- MINIMALIST LIGHT THEME (app-shell.theme-light) ----- */
+.app-shell.theme-light {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+@media (min-width: 861px) {
+  .app-shell.theme-light {
+    grid-template-columns: 384px 1fr;
+  }
+}
+
+.app-shell.theme-light .panel {
+  background: #f8fafc;
+  border-right: 1px solid #e2e8f0;
+  color: #0f172a;
+}
+
+.app-shell.theme-light .panel-scroll {
+  padding: 16px;
+  gap: 12px;
+}
+
+.app-shell.theme-light .brand-row h2 {
+  color: #0f172a;
+  font-size: 20px;
+}
+
+.app-shell.theme-light .brand-sub {
+  color: #64748b;
+}
+
+.app-shell.theme-light .judges-pill-btn {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+.app-shell.theme-light .btn-3d {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.app-shell.theme-light .btn-3d.active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.app-shell.theme-light .tabs {
+  background: #e2e8f0;
+  border-radius: 11px;
+  padding: 3px;
+  gap: 3px;
+  border: none;
+}
+
+.app-shell.theme-light .tabs button {
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: #475569;
+  font-weight: 600;
+  padding: 7px 6px;
+}
+
+.app-shell.theme-light .tabs button.active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.app-shell.theme-light .card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 13px 14px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+}
+
+.app-shell.theme-light label {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.app-shell.theme-light .input-box,
+.app-shell.theme-light select {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+}
+
+.app-shell.theme-light .search-input {
+  color: #0f172a;
+}
+
+.app-shell.theme-light .search-input::placeholder {
+  color: #94a3b8;
+}
+
+.app-shell.theme-light .clear-btn {
+  color: #64748b;
+}
+
+.app-shell.theme-light .icon-btn,
+.app-shell.theme-light .preset-chip {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+}
+
+.app-shell.theme-light .icon-btn:hover,
+.app-shell.theme-light .preset-chip:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.app-shell.theme-light .icon-btn.active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.app-shell.theme-light .search-dropdown {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+}
+
+.app-shell.theme-light .search-item {
+  color: #0f172a;
+  border-bottom-color: #f1f5f9;
+}
+
+.app-shell.theme-light .search-item:hover {
+  background: #f8fafc;
+}
+
+.app-shell.theme-light .search-item small {
+  color: #64748b;
+}
+
+.app-shell.theme-light .quick-action-btn.transit {
+  background: #fff7ed;
+  border-color: #fdba74;
+  color: #c2410c;
+}
+
+.app-shell.theme-light .quick-action-btn.water {
+  background: #ecfeff;
+  border-color: #67e8f9;
+  color: #0e7490;
+}
+
+.app-shell.theme-light .quick-action-btn.park {
+  background: #faf5ff;
+  border-color: #d8b4fe;
+  color: #7e22ce;
+}
+
+.app-shell.theme-light .best-reason-banner {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.app-shell.theme-light .delta-chip {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.app-shell.theme-light .delta-chip.cool {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+.app-shell.theme-light .delta-chip.night {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+.app-shell.theme-light .route-sub-banner {
+  color: #475569;
+}
+
+.app-shell.theme-light .start-nav-btn {
+  background: #059669;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
+}
+
+.app-shell.theme-light .start-nav-btn.stop {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.app-shell.theme-light .metric-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+}
+
+.app-shell.theme-light .metric-box small {
+  color: #64748b;
+}
+
+.app-shell.theme-light .metric-val {
+  color: #0f172a;
+}
+
+.app-shell.theme-light .water-inline-row,
+.app-shell.theme-light .drawer-body {
+  border-top-color: #e2e8f0;
+  color: #334155;
+}
+
+.app-shell.theme-light .drawer-toggle {
+  color: #0f172a;
+}
+
+.app-shell.theme-light .mode-card,
+.app-shell.theme-light .pills button,
+.app-shell.theme-light .pills-3 button {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.app-shell.theme-light .mode-card.active,
+.app-shell.theme-light .pills button.active,
+.app-shell.theme-light .pills-3 button.active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.app-shell.theme-light .mode-card.active small,
+.app-shell.theme-light .mode-card.active div {
+  color: #ffffff !important;
+}
+
+.app-shell.theme-light .weather-pill {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.app-shell.theme-light .weather-pill.live.active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.app-shell.theme-light .weather-pill.summer.active {
+  background: #d97706;
+  border-color: #d97706;
+  color: #ffffff;
+}
+
+.app-shell.theme-light .proof-drawer,
+.app-shell.theme-light .runner-panel,
+.app-shell.theme-light .transit-line-card,
+.app-shell.theme-light .tbt-step {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #0f172a;
+}
+
+.app-shell.theme-light .proof-chip {
+  background: #e2e8f0;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.app-shell.theme-light .tbt-step-landmark {
+  color: #64748b;
+}
+
+.app-shell.theme-light .kpi-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.app-shell.theme-light .kpi-card small,
+.app-shell.theme-light .kpi-card span {
+  color: #475569;
+}
+
+.app-shell.theme-light .factor-head {
+  color: #334155;
+}
+
+.app-shell.theme-light .factor-track {
+  background: #e2e8f0;
+}
+
+.app-shell.theme-light .map-chip {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+}
+
+.app-shell.theme-light .map-chip:hover {
+  background: #ffffff;
+  border-color: #0284c7;
+  color: #0284c7;
+}
+
+.app-shell.theme-light .map-chip.active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.app-shell.theme-light .map-chip.action-judges {
+  background: rgba(254, 243, 199, 0.95);
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+.app-shell.theme-light .map-chip.action-transit {
+  border-color: #fb923c;
+  color: #c2410c;
+}
+
+.app-shell.theme-light .map-chip.action-water {
+  border-color: #22d3ee;
+  color: #0e7490;
+}
+
+.app-shell.theme-light .map-chip.action-run {
+  border-color: #34d399;
+  color: #065f46;
+}
+
+.app-shell.theme-light .mobile-search-bar,
+.app-shell.theme-light .mobile-fab {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.12);
+}
+
+.app-shell.theme-light .mobile-search-line {
+  color: #0f172a;
+}
+
+.app-shell.theme-light .mobile-search-line.to {
+  color: #475569;
+}
+
+.app-shell.theme-light .mobile-search-modal {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.app-shell.theme-light .sheet-handle-bar {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.app-shell.theme-light .sheet-trip-title,
+.app-shell.theme-light .sheet-trip-sub {
+  color: #0f172a;
+}
+
+.app-shell.theme-light .sheet-expand-btn {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.app-shell.theme-light .maplibregl-popup-content {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #0284c7;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+}
+
+/* Judges Hub Light Theme */
+.judges-modal-backdrop.theme-light .judges-modal-shell {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  color: #0f172a;
+}
+
+.judges-modal-backdrop.theme-light .judges-modal-header,
+.judges-modal-backdrop.theme-light .judges-tabs {
+  background: #f8fafc;
+  border-bottom-color: #e2e8f0;
+  color: #0f172a;
+}
+
+.judges-modal-backdrop.theme-light .judges-modal-header small {
+  color: #64748b !important;
+}
+
+.judges-modal-backdrop.theme-light .icon-btn {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.judges-modal-backdrop.theme-light .judges-tabs button {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.judges-modal-backdrop.theme-light .judges-tabs button.active {
+  background: #059669;
+  border-color: #059669;
+  color: #ffffff;
+}
+
+.judges-modal-backdrop.theme-light .judges-hero {
+  background: linear-gradient(135deg, #ecfdf5, #eff6ff);
+  border-color: #a7f3d0;
+  color: #0f172a;
+}
+
+.judges-modal-backdrop.theme-light .judges-hero p {
+  color: #334155;
+}
+
+.judges-modal-backdrop.theme-light .judges-kicker {
+  color: #059669;
+}
+
+.judges-modal-backdrop.theme-light .judges-stat-card,
+.judges-modal-backdrop.theme-light .judges-card,
+.judges-modal-backdrop.theme-light .chart-card {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #0f172a;
+}
+
+.judges-modal-backdrop.theme-light .judges-card h4,
+.judges-modal-backdrop.theme-light .chart-meta strong {
+  color: #0f172a;
+}
+
+.judges-modal-backdrop.theme-light .judges-stat-card span,
+.judges-modal-backdrop.theme-light .judges-stack-grid,
+.judges-modal-backdrop.theme-light .chart-meta small {
+  color: #475569;
+}
+
+.judges-modal-backdrop.theme-light .legal-attrib-box {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  color: #334155;
+}
+
+@media (max-width: 860px) {
+  .app-shell.theme-light .panel {
+    background: rgba(248, 250, 252, 0.98);
+    border-top: 1px solid #cbd5e1;
+    border-right: none;
+    box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.14);
+  }
+
+  .app-shell.theme-light .mobile-fab.active {
+    background: #0284c7;
+    border-color: #0284c7;
+    color: #ffffff;
+  }
+
+  .app-shell.theme-light .sheet-pill {
+    background: #cbd5e1;
+  }
+}
+
+.app-shell.theme-light .panel-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.app-shell.theme-light .panel-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}

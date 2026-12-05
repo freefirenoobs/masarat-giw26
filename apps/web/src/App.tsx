@@ -67,7 +67,6 @@ const QUICK_ROUTES: Array<{ label: string; a: SearchPlace; b: SearchPlace }> = [
 ];
 
 function getMapStyle(mode: BasemapMode): string | maplibregl.StyleSpecification {
-  if (mode === "light") return "https://tiles.openfreemap.org/styles/positron";
   if (mode === "street") return "https://tiles.openfreemap.org/styles/liberty";
   if (mode === "dark") return "https://tiles.openfreemap.org/styles/fiord";
   return {
@@ -184,7 +183,11 @@ export default function App() {
 
   const initial3D = new URLSearchParams(window.location.search).get("view") !== "2d";
   const [is3D, setIs3D] = useState<boolean>(initial3D);
-  const [basemap, setBasemap] = useState<BasemapMode>("dark");
+  const [basemap, setBasemap] = useState<BasemapMode>("street");
+  const [uiTheme, setUiTheme] = useState<"light" | "dark">("light");
+  const [optionsOpen, setOptionsOpen] = useState<boolean>(false);
+  const [weatherOpen, setWeatherOpen] = useState<boolean>(false);
+  const [stepsOpen, setStepsOpen] = useState<boolean>(false);
   const [activeLandmark, setActiveLandmark] = useState<string>("auc_tahrir");
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [tab, setTab] = useState<"route" | "transit" | "parking" | "siting">("route");
@@ -407,19 +410,15 @@ export default function App() {
     const shadowColor =
       basemapRef.current === "dark"
         ? "#000000"
-        : basemapRef.current === "light"
-          ? "#64748b"
-          : basemapRef.current === "street"
-            ? "#0f172a"
-            : "#020617";
+        : basemapRef.current === "street"
+          ? "#0f172a"
+          : "#020617";
     const shadowOpacity =
       basemapRef.current === "dark"
         ? 0.72
-        : basemapRef.current === "light"
-          ? 0.28
-          : basemapRef.current === "street"
-            ? 0.48
-            : 0.56;
+        : basemapRef.current === "street"
+          ? 0.44
+          : 0.56;
     if (!map.getSource("shadows")) {
       map.addSource("shadows", {
         type: "geojson",
@@ -695,7 +694,7 @@ export default function App() {
       zoom: 15.6,
       pitch: initial3D ? 56 : 0,
       bearing: initial3D ? -16 : 0,
-      style: getMapStyle("dark"),
+      style: getMapStyle("street"),
       antialias: true,
     });
     map.addControl(new maplibregl.NavigationControl(), "top-right");
@@ -842,7 +841,7 @@ export default function App() {
   };
 
   const cycleBasemap = () => {
-    const order: BasemapMode[] = ["dark", "street", "satellite", "light"];
+    const order: BasemapMode[] = ["street", "dark", "satellite"];
     const next = order[(order.indexOf(basemap) + 1) % order.length];
     handleBasemapChange(next);
     showToast(
@@ -850,9 +849,7 @@ export default function App() {
         ? "Esri Satellite + 3D"
         : next === "street"
           ? "Street 3D Map"
-          : next === "light"
-            ? "Light 3D Map"
-            : "Dark 3D Map"
+          : "Dark 3D Map"
     );
   };
 
@@ -1446,7 +1443,7 @@ export default function App() {
     : null;
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell theme-${uiTheme}`}>
       {/* ===== MOBILE FLOATING TOP SEARCH BAR + 1-TAP QUICK-ACTION STRIP ===== */}
       {!navActive && (
         <div className="mobile-top-hud">
@@ -1518,7 +1515,7 @@ export default function App() {
           {is3D ? "3D" : "2D"}
         </button>
         <button className="mobile-fab" onClick={cycleBasemap} title="Switch Map Layer">
-          {basemap === "satellite" ? "🛰️" : basemap === "street" ? "🗺️" : basemap === "light" ? "☀️" : "🌙"}
+          {basemap === "satellite" ? "🛰️" : basemap === "street" ? "🗺️" : "🌙"}
         </button>
         <button className="mobile-fab" onClick={() => handleUseMyLocation(false)} title="Use My GPS Location">
           📍
@@ -1707,48 +1704,29 @@ export default function App() {
         </div>
 
         <div className="panel-scroll">
-          {/* Desktop Brand + 3D Toggle + Stats + Basemap + Tabs */}
+          {/* Desktop Brand + Minimalist Controls */}
           <div className="desktop-only">
             <div className="brand-row">
               <div>
-                <h2 style={{ margin: 0 }}>Masarat</h2>
-                <small style={{ color: "#94a3b8" }}>masarat.app · Cairo&apos;s 3D Geospatial Commuter</small>
+                <h2 style={{ margin: 0, letterSpacing: "-0.02em" }}>Masarat</h2>
+                <small className="brand-sub">Cairo 3D Commuter</small>
               </div>
               <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                <button className="judges-pill-btn" onClick={() => setJudgesOpen(true)}>
-                  💼 Judges & Docs
+                <button className="judges-pill-btn" onClick={() => setJudgesOpen(true)} title="Judges & Documentation Hub">
+                  💼 Docs
+                </button>
+                <button
+                  className="icon-btn"
+                  style={{ padding: "5px 8px", fontSize: 12 }}
+                  onClick={() => setUiTheme((t) => (t === "light" ? "dark" : "light"))}
+                  title={uiTheme === "light" ? "Switch UI to Dark Theme" : "Switch UI to Light Theme"}
+                >
+                  {uiTheme === "light" ? "🌙" : "☀️"}
                 </button>
                 <button className={`btn-3d ${is3D ? "active" : ""}`} onClick={() => setIs3D((v) => !v)}>
-                  {is3D ? "3D View" : "2D Map"}
+                  {is3D ? "3D" : "2D"}
                 </button>
               </div>
-            </div>
-          </div>
-
-          {totalCairoBuildings ? (
-            <div className="badge-pill desktop-only">
-              <span>
-                🏙️ <strong>{(totalCairoBuildings / 1_000_000).toFixed(2)}M</strong> 3D Buildings
-              </span>
-              <span>
-                🚆 <strong>{health?.transit_stops_loaded || 0}</strong> Stations · 💧 <strong>{health?.hydration_pois_loaded || 0}</strong> Water
-              </span>
-            </div>
-          ) : null}
-
-          <div className="card desktop-only">
-            <label>Basemap Layer</label>
-            <div className="pills-4">
-              <button className={basemap === "dark" ? "active" : ""} onClick={() => handleBasemapChange("dark")}>Dark</button>
-              <button className={basemap === "street" ? "active" : ""} onClick={() => handleBasemapChange("street")}>Street</button>
-              <button className={basemap === "satellite" ? "active" : ""} onClick={() => handleBasemapChange("satellite")}>Satellite</button>
-              <button className={basemap === "light" ? "active" : ""} onClick={() => handleBasemapChange("light")}>☀️ Light</button>
-            </div>
-            <div className="legend-row">
-              <span><span className="legend-dot" style={{ background: "#f97316" }} />Transit</span>
-              <span><span className="legend-dot" style={{ background: "#06b6d4" }} />Water</span>
-              <span><span className="legend-dot" style={{ background: "#a855f7" }} />Parking</span>
-              <span><span className="legend-dot" style={{ background: "#10b981" }} />Route</span>
             </div>
           </div>
 
@@ -1760,16 +1738,9 @@ export default function App() {
 
           {tab === "route" && (
             <>
-              {/* Desktop From/To Search & 1-Tap Nearest Transit/Water Buttons */}
+              {/* Minimalist Google-Maps-Style Start/Dest Search + Compact Presets & Tools */}
               <div className="card desktop-only">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <label style={{ margin: 0 }}>Start & Destination (Search Any Cairo Place)</label>
-                  <button className="icon-btn" onClick={swapEndpoints} style={{ padding: "4px 8px", fontSize: 11 }}>
-                    ⇅ Swap
-                  </button>
-                </div>
-
-                <div className="search-wrap">
+                <div className="search-wrap" style={{ marginBottom: 6 }}>
                   <div className="search-row">
                     <div className="input-box">
                       <span className="pin-dot a" />
@@ -1777,7 +1748,7 @@ export default function App() {
                         className="search-input"
                         value={originQuery}
                         onChange={(e) => setOriginQuery(e.target.value)}
-                        placeholder="Start from (e.g. GUC, Maadi, Tahrir)..."
+                        placeholder="Start location in Cairo..."
                       />
                       {originQuery && (
                         <button className="clear-btn" onClick={() => setOriginQuery("")}>✕</button>
@@ -1787,8 +1758,9 @@ export default function App() {
                     <button
                       className={`icon-btn ${pickMode === "origin" ? "active" : ""}`}
                       onClick={() => setPickMode(pickMode === "origin" ? null : "origin")}
+                      title="Pick Start on Map"
                     >
-                      Pin A
+                      A
                     </button>
                   </div>
                   {originResults.length > 0 && (
@@ -1811,7 +1783,7 @@ export default function App() {
                   )}
                 </div>
 
-                <div className="search-wrap">
+                <div className="search-wrap" style={{ marginBottom: 8 }}>
                   <div className="search-row">
                     <div className="input-box">
                       <span className="pin-dot b" />
@@ -1819,17 +1791,19 @@ export default function App() {
                         className="search-input"
                         value={destQuery}
                         onChange={(e) => setDestQuery(e.target.value)}
-                        placeholder="Go to (e.g. Point 90, Pyramids, CFC, GIU)..."
+                        placeholder="Destination in Cairo..."
                       />
                       {destQuery && (
                         <button className="clear-btn" onClick={() => setDestQuery("")}>✕</button>
                       )}
                     </div>
+                    <button className="icon-btn" onClick={swapEndpoints} title="Swap Start & Destination">⇅</button>
                     <button
                       className={`icon-btn ${pickMode === "dest" ? "active" : ""}`}
                       onClick={() => setPickMode(pickMode === "dest" ? null : "dest")}
+                      title="Pick Destination on Map"
                     >
-                      Pin B
+                      B
                     </button>
                   </div>
                   {destResults.length > 0 && (
@@ -1848,22 +1822,29 @@ export default function App() {
                   )}
                 </div>
 
-                {/* 1-Tap Quick-Action Buttons */}
-                <div className="quick-actions-grid">
+                <div className="quick-actions-3">
                   <button className="quick-action-btn transit" onClick={() => handleFindNearest("transit")}>
-                    🚆 Nearest Transit
+                    🚆 Transit
                   </button>
                   <button className="quick-action-btn water" onClick={() => handleFindNearest("water")}>
-                    💧 Nearest Water
+                    💧 Water
+                  </button>
+                  <button
+                    className="quick-action-btn park"
+                    onClick={() => {
+                      setTab("parking");
+                      if (sheetSnap === "peek") setSheetSnap("half");
+                    }}
+                  >
+                    🅿️ Parking
                   </button>
                 </div>
 
-                <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
-                  {QUICK_ROUTES.map((qr) => (
+                <div className="preset-strip">
+                  {QUICK_ROUTES.slice(0, 2).map((qr) => (
                     <button
                       key={qr.label}
-                      className="icon-btn"
-                      style={{ fontSize: 10.5, padding: "4px 7px" }}
+                      className="preset-chip"
                       onClick={() => {
                         setOrigin(qr.a);
                         setDest(qr.b);
@@ -1878,164 +1859,7 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Smart Recommended Modes (Always visible right at top of mobile peek sheet too!) */}
-              <div className="card" style={{ padding: "9px 10px" }}>
-                <label style={{ marginBottom: 3 }}>Smart Mode Advisor (Tap Any Mode)</label>
-                <div className="mode-grid">
-                  {(route?.mode_recommendations || []).map((m) => {
-                    const isActive =
-                      (m.mode === "multimodal" && route?.preference === "multimodal") ||
-                      (m.mode !== "multimodal" && route?.preference !== "multimodal" && route?.activity === m.mode);
-                    return (
-                      <button
-                        key={m.mode}
-                        className={`mode-card ${isActive ? "active" : ""} ${m.recommended ? "rec" : ""}`}
-                        onClick={() => selectRecommendedMode(m.mode)}
-                        title={m.reason}
-                      >
-                        {m.recommended && <div className="rec-tag">BEST</div>}
-                        <div style={{ fontWeight: 700, whiteSpace: "nowrap" }}>
-                          {modeIcon(m.mode)} {m.label.split(" (")[0]}
-                        </div>
-                        <div style={{ color: "#34d399", fontWeight: 700 }}>{m.duration_min} min</div>
-                        <small style={{ color: "#94a3b8" }}>{m.est_egp > 0 ? `~${m.est_egp} EGP` : "Free"}</small>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Dedicated Runner Mode Settings Panel */}
-                {activity === "run" && (
-                  <div className="runner-panel">
-                    <strong style={{ fontSize: 12, color: "#34d399" }}>🏃 Runner Mode Settings</strong>
-                    <label style={{ marginTop: 6 }}>Run Workout Type</label>
-                    <select
-                      value={runnerSettings.goal}
-                      onChange={(e) => setRunnerSettings({ ...runnerSettings, goal: e.target.value as RunnerGoal })}
-                    >
-                      <option value="easy_jog">Easy Shaded Jog (8.2 km/h)</option>
-                      <option value="tempo">Tempo Clean-Air Run (11.2 km/h)</option>
-                      <option value="intervals">HIIT / Speed Intervals (12.5 km/h)</option>
-                      <option value="cool_recovery">Max-Shade Cool Recovery (7.4 km/h)</option>
-                    </select>
-                    <div className="toggle-row">
-                      <label>
-                        <input
-                          type="checkbox"
-                          checked={runnerSettings.prefer_shade}
-                          onChange={(e) => setRunnerSettings({ ...runnerSettings, prefer_shade: e.target.checked })}
-                        />
-                        Max 3D Shade
-                      </label>
-                      <label>
-                        <input
-                          type="checkbox"
-                          checked={runnerSettings.avoid_traffic}
-                          onChange={(e) => setRunnerSettings({ ...runnerSettings, avoid_traffic: e.target.checked })}
-                        />
-                        Avoid Exhaust
-                      </label>
-                    </div>
-                    <label style={{ marginTop: 6 }}>
-                      Hydration Reminder: Every <strong>{runnerSettings.hydration_interval_km.toFixed(1)} km</strong>
-                    </label>
-                    <input
-                      type="range"
-                      min={1.0}
-                      max={4.0}
-                      step={0.5}
-                      value={runnerSettings.hydration_interval_km}
-                      onChange={(e) =>
-                        setRunnerSettings({ ...runnerSettings, hydration_interval_km: Number(e.target.value) })
-                      }
-                    />
-                    {route?.runner_summary && (
-                      <div style={{ marginTop: 6, fontSize: 11.5, color: "#a7f3d0" }}>
-                        Pace: <strong>{route.runner_summary.pace_min_per_km} min/km</strong> · Water:{" "}
-                        <strong>{route.runner_summary.est_hydration_ml} ml</strong> ({route.runner_summary.hydration_stops_needed} stop)
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Cairo Weather Mode Toggle + Sun & Shadow Hour Slider */}
-              <div className="card">
-                <div className="weather-toggle-row">
-                  <button
-                    className={`weather-pill live ${weatherMode === "live" ? "active" : ""}`}
-                    onClick={() => {
-                      setWeatherMode("live");
-                      setManualHour(false);
-                    }}
-                  >
-                    🌡️ Live {weatherMode === "live" ? `${weatherMeta.ambientTempC}°C Cairo` : "Cairo"}
-                  </button>
-                  <button
-                    className={`weather-pill summer ${weatherMode === "summer_peak" ? "active" : ""}`}
-                    onClick={() => {
-                      setWeatherMode("summer_peak");
-                      setManualHour(false);
-                      setHour(14);
-                    }}
-                  >
-                    ☀️ July Peak (35°C)
-                  </button>
-                </div>
-
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-                  <label style={{ margin: 0 }}>
-                    {(route?.is_night ?? weatherMeta.isNight) ? "🌙 Night Hour:" : "☀️ Cairo Sun Hour:"}{" "}
-                    <strong>{`${Math.floor(hour)}:${hour % 1 === 0 ? "00" : "30"}`}</strong>
-                  </label>
-                  <span style={{ fontSize: 10.5, color: "#7dd3fc", fontWeight: 700 }}>
-                    {(route?.is_night ?? weatherMeta.isNight)
-                      ? "🌙 Night Direct"
-                      : shadowCount > 0
-                      ? `🌑 ${shadowCount.toLocaleString()} live shadows`
-                      : "🌤️ Solar Active"}
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={23}
-                  step={0.5}
-                  value={hour}
-                  onChange={(e) => {
-                    setManualHour(true);
-                    setHour(Number(e.target.value));
-                  }}
-                />
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8, marginBottom: 4 }}>
-                  <label style={{ margin: 0 }}>Routing Priority</label>
-                  <button
-                    className="secondary-park-btn"
-                    onClick={() => {
-                      setTab("parking");
-                      if (sheetSnap === "peek") setSheetSnap("half");
-                    }}
-                  >
-                    🅿️ Shaded Parking
-                  </button>
-                </div>
-                <div className="pills">
-                  {(["shaded", "fastest", "clean_air", "multimodal"] as RoutePreference[]).map((p) => (
-                    <button
-                      key={p}
-                      className={preference === p ? "active" : ""}
-                      onClick={() => {
-                        setPreference(p);
-                        if (p !== "multimodal" && activity === "auto") setActivity("walk");
-                      }}
-                    >
-                      {p.replace("_", " ").toUpperCase()}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Route Metrics + Best Reason + Exposed vs Masarat Delta + Spatial Proof Drawer */}
+              {/* Hero Route Card (Primary Focus: Summary + Shade/Cool Delta + Start Nav + 4 Metrics) */}
               {route && (
                 <div className="card">
                   {route.best_route_reason && !routeLoading && (
@@ -2045,12 +1869,12 @@ export default function App() {
                   <div className="delta-strip">
                     {route.is_night ? (
                       <>
-                        <span className="delta-chip night">🌙 Night Direct / Pedestrian-Safe & Transit-First</span>
+                        <span className="delta-chip night">🌙 Night Direct · Pedestrian-Safe</span>
                         <span className="delta-chip">0°C Solar Delta</span>
                       </>
                     ) : (
                       <>
-                        <span className="delta-chip cool">🌤️ {route.shade_percentage}% Shaded Corridor</span>
+                        <span className="delta-chip cool">🌤️ {route.shade_percentage}% Shaded</span>
                         <span className="delta-chip cool">❄️ -{route.thermal_comfort.cooling_benefit_c}°C vs Sun</span>
                       </>
                     )}
@@ -2059,100 +1883,58 @@ export default function App() {
                     ) : null}
                   </div>
 
-                  <div style={{ color: "#94a3b8", fontSize: 12, marginBottom: 4 }}>
-                    {routeLoading ? "Routing on real Cairo roads..." : route.recommendation_banner}
+                  <div className="route-sub-banner">
+                    {routeLoading
+                      ? "Routing on real Cairo roads..."
+                      : `${route.recommendation_banner}${route.real_road_routing ? ` · ${route.total_distance_km} km` : ""}`}
                   </div>
-                  {route.real_road_routing && (
-                    <small style={{ color: "#7dd3fc", display: "block", marginBottom: 6 }}>
-                      ✓ Snapped to real OpenStreetMap Cairo roads ({route.total_distance_km} km)
-                    </small>
-                  )}
 
                   {route.turn_by_turn && route.turn_by_turn.length > 0 && (
                     <button
                       className={`start-nav-btn full ${navActive ? "stop" : ""}`}
                       onClick={() => (navActive ? stopNavigation() : startNavigation(0))}
                     >
-                      {navActive ? "■ Stop Turn-by-Turn Navigation" : "▶ Start Navigation (Landmark Guidance)"}
+                      {navActive ? "■ Stop Live 3D Navigation" : "▶ Start Navigation"}
                     </button>
                   )}
 
-                  <div className="metrics" style={{ marginTop: 8 }}>
+                  <div className="metrics" style={{ marginTop: 10 }}>
                     <div className="metric-box">
-                      <small>{route.is_night ? "Night Air Temp" : "Feels-Like (Route vs Sun)"}</small>
+                      <small>{route.is_night ? "Night Temp" : "Feels-Like"}</small>
                       <div className="metric-val">{route.thermal_comfort.route_feels_like_c}°C</div>
                       <small>
                         {route.is_night
-                          ? `${route.weather_source || "Cairo Live"} · Zero solar load`
-                          : `vs ${route.thermal_comfort.feels_like_sun_c}°C sun (${route.shade_percentage}% shade)`}
+                          ? "Zero solar load"
+                          : `vs ${route.thermal_comfort.feels_like_sun_c}°C sun`}
                       </small>
                     </div>
                     <div className="metric-box">
-                      <small>Calories Burned</small>
+                      <small>Calories</small>
                       <div className="metric-val">{route.health_and_climate.calories_kcal} kcal</div>
                       <small>{route.health_and_climate.active_duration_min} min active</small>
                     </div>
                     <div className="metric-box">
-                      <small>CO₂ Saved vs Car</small>
+                      <small>CO₂ Saved</small>
                       <div className="metric-val">{route.health_and_climate.co2_saved_grams} g</div>
                       <small>~{route.health_and_climate.egp_saved_vs_taxi} EGP saved</small>
                     </div>
                     <div className="metric-box">
-                      <small>Clean-Air Index</small>
+                      <small>Clean Air</small>
                       <div className="metric-val">{route.air_quality.clean_air_score}/100</div>
                       <small>{route.air_quality.rush_hour_active ? "Rush Hour" : "Off-Peak"}</small>
                     </div>
                   </div>
 
-                  {route.spatial_proof && (
-                    <div>
-                      <button className="proof-toggle" onClick={() => setProofOpen((v) => !v)}>
-                        <span>🔬 Data Proof · 1.32M 3D Buildings</span>
-                        <span>{proofOpen ? "▲ Hide" : "▼ Inspect"}</span>
-                      </button>
-                      {proofOpen && (
-                        <div className="proof-drawer">
-                          <div>
-                            <strong>Viewport Live Shadows:</strong> {shadowCount.toLocaleString()} polygons (plus{" "}
-                            {route.spatial_proof.corridor_buildings_evaluated.toLocaleString()} corridor /{" "}
-                            {route.spatial_proof.city_buildings_indexed.toLocaleString()} city 3D buildings)
-                          </div>
-                          <div>
-                            <strong>Solar Geometry:</strong> Alt {route.spatial_proof.solar_altitude_deg}° · Az{" "}
-                            {route.spatial_proof.solar_azimuth_deg}° (
-                            {route.spatial_proof.is_night ? "Night — 0°C solar load" : `UTCI -${route.spatial_proof.utci_delta_c}°C`}
-                            )
-                          </div>
-                          <div>
-                            <strong>Weather Telemetry:</strong> {route.ambient_temp_c ?? weatherMeta.ambientTempC}°C via{" "}
-                            {route.weather_source || weatherMeta.weatherSource}
-                          </div>
-                          {route.spatial_proof.nearest_water_name && (
-                            <div>
-                              <strong>Nearest Water:</strong> {route.spatial_proof.nearest_water_name} (
-                              {route.spatial_proof.nearest_water_distance_m} m)
-                            </div>
-                          )}
-                          <div className="proof-chips">
-                            {route.spatial_proof.datasets_used.map((ds) => (
-                              <span key={ds} className="proof-chip">{ds}</span>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
                   {route.transit_details && (
-                    <div className="transit-line-card">
+                    <div className="transit-line-card" style={{ marginTop: 10 }}>
                       <span className="transit-pill" style={{ background: route.transit_details.color }}>
                         {route.transit_details.line_name}
                       </span>
-                      <div style={{ fontSize: 11.5, color: "#cbd5e1", marginTop: 2 }}>
+                      <div style={{ fontSize: 11.5, marginTop: 3 }}>
                         {route.transit_details.operator} · Every {route.transit_details.headway_min} min · ~{route.transit_details.fare_egp} EGP
                       </div>
                       {route.transit_details.transfer_note && (
-                        <div style={{ fontSize: 11.5, color: "#fde047", marginTop: 3 }}>
+                        <div style={{ fontSize: 11.5, color: "#d97706", marginTop: 3, fontWeight: 600 }}>
                           🔄 {route.transit_details.transfer_note}
                         </div>
                       )}
@@ -2166,61 +1948,21 @@ export default function App() {
                           </div>
                         ))}
                       </div>
-                      <button
-                        className="route-here-inline"
-                        onClick={() => setTab("transit")}
-                      >
-                        🚆 Explore All Cairo Metro, Monorail & Bus Lines
+                      <button className="route-here-inline" onClick={() => setTab("transit")}>
+                        🚆 Explore All Transit Lines
                       </button>
                     </div>
                   )}
 
-                  <div style={{ marginTop: 8 }}>
-                    {route.legs.map((leg, i) => (
-                      <div key={i} className="leg-item">
-                        <strong>
-                          {modeIcon(leg.mode)} {leg.label}
-                        </strong>
-                        <div style={{ color: "#94a3b8" }}>
-                          {(leg.distance_m / 1000).toFixed(2)} km · {leg.duration_min} min
-                          {leg.fare_egp ? ` · ~${leg.fare_egp} EGP` : ""}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {route.turn_by_turn && route.turn_by_turn.length > 0 && (
-                    <div style={{ marginTop: 10 }}>
-                      <label>🧭 Turn-by-Turn Landmark Directions (Tap Any Step)</label>
-                      <div className="tbt-list">
-                        {route.turn_by_turn.map((st, idx) => (
-                          <button
-                            key={idx}
-                            className={`tbt-step ${navActive && navStepIdx === idx ? "active" : ""}`}
-                            onClick={() => startNavigation(idx)}
-                          >
-                            <span style={{ fontSize: 16 }}>{st.icon}</span>
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <div style={{ fontWeight: 700 }}>
-                                {st.instruction}{" "}
-                                {st.distance_m > 0 ? <span style={{ color: "#34d399" }}>({st.distance_m} m)</span> : null}
-                              </div>
-                              {st.landmark && <div className="tbt-step-landmark">📍 {st.landmark}</div>}
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
                   {route.nearest_water_fountain && (
-                    <div className="metric-box" style={{ marginTop: 8 }}>
-                      <div style={{ fontSize: 12 }}>
-                        <strong>💧 Nearest Water:</strong> {route.nearest_water_fountain.name_en} (
-                        {route.nearest_water_fountain.distance_from_route_m} m off route)
-                      </div>
+                    <div className="water-inline-row">
+                      <span>
+                        <strong>💧 Water:</strong> {shortLabel(route.nearest_water_fountain.name_en)} (
+                        {route.nearest_water_fountain.distance_from_route_m} m)
+                      </span>
                       <button
-                        className="route-here-inline"
+                        className="icon-btn"
+                        style={{ padding: "4px 8px", fontSize: 11 }}
                         onClick={() =>
                           routeToPlace(
                             {
@@ -2233,8 +1975,260 @@ export default function App() {
                           )
                         }
                       >
-                        💧 Route Directly to This Fountain
+                        Go →
                       </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Accordion 1: Mode, Routing Preferences & Map Style (Collapsed by default for clean UI) */}
+              <div className="card accordion-card">
+                <button className="drawer-toggle" onClick={() => setOptionsOpen((v) => !v)}>
+                  <span>⚙️ Mode, Preferences & Map</span>
+                  <span className="drawer-meta">
+                    {activity === "auto" ? "Auto" : activity.replace("_", " ")} · {preference.replace("_", " ")} ·{" "}
+                    {basemap === "street" ? "Street 3D" : basemap === "dark" ? "Dark 3D" : "Satellite"} {optionsOpen ? "▴" : "▾"}
+                  </span>
+                </button>
+                {optionsOpen && (
+                  <div className="drawer-body">
+                    <label>Travel Modes (Tap Any Mode)</label>
+                    <div className="mode-grid">
+                      {(route?.mode_recommendations || []).map((m) => {
+                        const isActive =
+                          (m.mode === "multimodal" && route?.preference === "multimodal") ||
+                          (m.mode !== "multimodal" && route?.preference !== "multimodal" && route?.activity === m.mode);
+                        return (
+                          <button
+                            key={m.mode}
+                            className={`mode-card ${isActive ? "active" : ""} ${m.recommended ? "rec" : ""}`}
+                            onClick={() => selectRecommendedMode(m.mode)}
+                            title={m.reason}
+                          >
+                            {m.recommended && <div className="rec-tag">BEST</div>}
+                            <div style={{ fontWeight: 700, whiteSpace: "nowrap" }}>
+                              {modeIcon(m.mode)} {m.label.split(" (")[0]}
+                            </div>
+                            <div style={{ fontWeight: 700, color: "#059669" }}>{m.duration_min} min</div>
+                            <small>{m.est_egp > 0 ? `~${m.est_egp} EGP` : "Free"}</small>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {activity === "run" && (
+                      <div className="runner-panel">
+                        <strong style={{ fontSize: 12 }}>🏃 Runner Mode Settings</strong>
+                        <label style={{ marginTop: 6 }}>Run Workout Type</label>
+                        <select
+                          value={runnerSettings.goal}
+                          onChange={(e) => setRunnerSettings({ ...runnerSettings, goal: e.target.value as RunnerGoal })}
+                        >
+                          <option value="easy_jog">Easy Shaded Jog (8.2 km/h)</option>
+                          <option value="tempo">Tempo Clean-Air Run (11.2 km/h)</option>
+                          <option value="intervals">HIIT / Speed Intervals (12.5 km/h)</option>
+                          <option value="cool_recovery">Max-Shade Cool Recovery (7.4 km/h)</option>
+                        </select>
+                        <div className="toggle-row">
+                          <label>
+                            <input
+                              type="checkbox"
+                              checked={runnerSettings.prefer_shade}
+                              onChange={(e) => setRunnerSettings({ ...runnerSettings, prefer_shade: e.target.checked })}
+                            />
+                            Max 3D Shade
+                          </label>
+                          <label>
+                            <input
+                              type="checkbox"
+                              checked={runnerSettings.avoid_traffic}
+                              onChange={(e) => setRunnerSettings({ ...runnerSettings, avoid_traffic: e.target.checked })}
+                            />
+                            Avoid Exhaust
+                          </label>
+                        </div>
+                        <label style={{ marginTop: 6 }}>
+                          Hydration Reminder: Every <strong>{runnerSettings.hydration_interval_km.toFixed(1)} km</strong>
+                        </label>
+                        <input
+                          type="range"
+                          min={1.0}
+                          max={4.0}
+                          step={0.5}
+                          value={runnerSettings.hydration_interval_km}
+                          onChange={(e) =>
+                            setRunnerSettings({ ...runnerSettings, hydration_interval_km: Number(e.target.value) })
+                          }
+                        />
+                        {route?.runner_summary && (
+                          <div style={{ marginTop: 6, fontSize: 11.5 }}>
+                            Pace: <strong>{route.runner_summary.pace_min_per_km} min/km</strong> · Water:{" "}
+                            <strong>{route.runner_summary.est_hydration_ml} ml</strong> ({route.runner_summary.hydration_stops_needed} stop)
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <label style={{ marginTop: 10 }}>Routing Priority</label>
+                    <div className="pills">
+                      {(["shaded", "fastest", "clean_air", "multimodal"] as RoutePreference[]).map((p) => (
+                        <button
+                          key={p}
+                          className={preference === p ? "active" : ""}
+                          onClick={() => {
+                            setPreference(p);
+                            if (p !== "multimodal" && activity === "auto") setActivity("walk");
+                          }}
+                        >
+                          {p.replace("_", " ").toUpperCase()}
+                        </button>
+                      ))}
+                    </div>
+
+                    <label style={{ marginTop: 10 }}>Map Basemap</label>
+                    <div className="pills-3">
+                      <button className={basemap === "street" ? "active" : ""} onClick={() => handleBasemapChange("street")}>
+                        Street 3D
+                      </button>
+                      <button className={basemap === "dark" ? "active" : ""} onClick={() => handleBasemapChange("dark")}>
+                        Dark 3D
+                      </button>
+                      <button className={basemap === "satellite" ? "active" : ""} onClick={() => handleBasemapChange("satellite")}>
+                        Satellite
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Accordion 2: Weather Telemetry & Sun Shadow Hour Slider */}
+              <div className="card accordion-card">
+                <button className="drawer-toggle" onClick={() => setWeatherOpen((v) => !v)}>
+                  <span>☀️ Weather & Sun Hour</span>
+                  <span className="drawer-meta">
+                    {weatherMode === "live" ? `${weatherMeta.ambientTempC}°C Live` : "35°C Peak"} ·{" "}
+                    {`${Math.floor(hour)}:${hour % 1 === 0 ? "00" : "30"}`} {weatherOpen ? "▴" : "▾"}
+                  </span>
+                </button>
+                {weatherOpen && (
+                  <div className="drawer-body">
+                    <div className="weather-toggle-row">
+                      <button
+                        className={`weather-pill live ${weatherMode === "live" ? "active" : ""}`}
+                        onClick={() => {
+                          setWeatherMode("live");
+                          setManualHour(false);
+                        }}
+                      >
+                        🌡️ Live {weatherMode === "live" ? `${weatherMeta.ambientTempC}°C Cairo` : "Cairo"}
+                      </button>
+                      <button
+                        className={`weather-pill summer ${weatherMode === "summer_peak" ? "active" : ""}`}
+                        onClick={() => {
+                          setWeatherMode("summer_peak");
+                          setManualHour(false);
+                          setHour(14);
+                        }}
+                      >
+                        ☀️ July Peak (35°C)
+                      </button>
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, marginTop: 8 }}>
+                      <label style={{ margin: 0 }}>
+                        {(route?.is_night ?? weatherMeta.isNight) ? "🌙 Night Hour:" : "☀️ Cairo Sun Hour:"}{" "}
+                        <strong>{`${Math.floor(hour)}:${hour % 1 === 0 ? "00" : "30"}`}</strong>
+                      </label>
+                      <span style={{ fontSize: 10.5, fontWeight: 700, color: "#0284c7" }}>
+                        {(route?.is_night ?? weatherMeta.isNight)
+                          ? "🌙 Night Direct"
+                          : shadowCount > 0
+                          ? `🌑 ${shadowCount.toLocaleString()} live shadows`
+                          : "🌤️ Solar Active"}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={23}
+                      step={0.5}
+                      value={hour}
+                      onChange={(e) => {
+                        setManualHour(true);
+                        setHour(Number(e.target.value));
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Accordion 3: Spatial Data Proof */}
+              {route?.spatial_proof && (
+                <div className="card accordion-card">
+                  <button className="drawer-toggle" onClick={() => setProofOpen((v) => !v)}>
+                    <span>🔬 Data Proof · 1.32M 3D Buildings</span>
+                    <span className="drawer-meta">{proofOpen ? "▴ Hide" : "▾ Inspect"}</span>
+                  </button>
+                  {proofOpen && (
+                    <div className="proof-drawer" style={{ marginTop: 8 }}>
+                      <div>
+                        <strong>Viewport Live Shadows:</strong> {shadowCount.toLocaleString()} polygons (plus{" "}
+                        {route.spatial_proof.corridor_buildings_evaluated.toLocaleString()} corridor /{" "}
+                        {route.spatial_proof.city_buildings_indexed.toLocaleString()} city 3D buildings)
+                      </div>
+                      <div>
+                        <strong>Solar Geometry:</strong> Alt {route.spatial_proof.solar_altitude_deg}° · Az{" "}
+                        {route.spatial_proof.solar_azimuth_deg}° (
+                        {route.spatial_proof.is_night ? "Night — 0°C solar load" : `UTCI -${route.spatial_proof.utci_delta_c}°C`}
+                        )
+                      </div>
+                      <div>
+                        <strong>Weather Telemetry:</strong> {route.ambient_temp_c ?? weatherMeta.ambientTempC}°C via{" "}
+                        {route.weather_source || weatherMeta.weatherSource}
+                      </div>
+                      {route.spatial_proof.nearest_water_name && (
+                        <div>
+                          <strong>Nearest Water:</strong> {route.spatial_proof.nearest_water_name} (
+                          {route.spatial_proof.nearest_water_distance_m} m)
+                        </div>
+                      )}
+                      <div className="proof-chips">
+                        {route.spatial_proof.datasets_used.map((ds) => (
+                          <span key={ds} className="proof-chip">{ds}</span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Accordion 4: Turn-by-Turn Steps */}
+              {route?.turn_by_turn && route.turn_by_turn.length > 0 && (
+                <div className="card accordion-card">
+                  <button className="drawer-toggle" onClick={() => setStepsOpen((v) => !v)}>
+                    <span>🗺️ Turn-by-Turn Steps ({route.turn_by_turn.length})</span>
+                    <span className="drawer-meta">{stepsOpen ? "▴ Hide" : "▾ View"}</span>
+                  </button>
+                  {stepsOpen && (
+                    <div className="drawer-body">
+                      <div className="tbt-list" style={{ maxHeight: 240 }}>
+                        {route.turn_by_turn.map((st, idx) => (
+                          <button
+                            key={idx}
+                            className={`tbt-step ${navActive && navStepIdx === idx ? "active" : ""}`}
+                            onClick={() => startNavigation(idx)}
+                          >
+                            <span style={{ fontSize: 15 }}>{st.icon}</span>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{ fontWeight: 700 }}>
+                                {st.instruction}{" "}
+                                {st.distance_m > 0 ? <span style={{ color: "#059669" }}>({st.distance_m} m)</span> : null}
+                              </div>
+                              {st.landmark && <div className="tbt-step-landmark">📍 {st.landmark}</div>}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -2618,6 +2612,7 @@ export default function App() {
 
       <JudgesHubModal
         open={judgesOpen}
+        uiTheme={uiTheme}
         onClose={() => {
           setJudgesOpen(false);
           if (window.location.hash === "#judges" || window.location.hash === "#docs") {

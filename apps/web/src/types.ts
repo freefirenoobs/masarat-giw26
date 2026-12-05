@@ -1,6 +1,6 @@
 export type RoutePreference = "shaded" | "fastest" | "clean_air" | "multimodal";
 export type ActivityType = "auto" | "walk" | "brisk_walk" | "run" | "ebike" | "escooter" | "car";
-export type BasemapMode = "dark" | "street" | "satellite" | "light";
+export type BasemapMode = "dark" | "street" | "satellite";
 export type RunnerGoal = "easy_jog" | "tempo" | "intervals" | "cool_recovery";
 export type WeatherMode = "live" | "summer_peak";
 

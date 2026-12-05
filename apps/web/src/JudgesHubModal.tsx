@@ -2,6 +2,7 @@ import { useState } from "react";
 
 interface JudgesHubModalProps {
   open: boolean;
+  uiTheme?: "light" | "dark";
   onClose: () => void;
   totalBuildings?: number;
   transitStops?: number;
@@ -39,6 +40,7 @@ const CHARTS: Array<{ src: string; title: string; caption: string }> = [
 
 export default function JudgesHubModal({
   open,
+  uiTheme = "light",
   onClose,
   totalBuildings = 1320838,
   transitStops = 217,
@@ -50,7 +52,7 @@ export default function JudgesHubModal({
   if (!open) return null;
 
   return (
-    <div className="judges-modal-backdrop" onClick={onClose}>
+    <div className={`judges-modal-backdrop theme-${uiTheme}`} onClick={onClose}>
       <div className="judges-modal-shell" onClick={(e) => e.stopPropagation()}>
         <header className="judges-modal-header">
           <div>
@@ -266,7 +268,7 @@ export default function JudgesHubModal({
                 <pre className="legal-attrib-box">{`Live Runtime APIs & Vector/Imagery Basemaps (Production):
 - Routing: FOSSGIS OSRM (routing.openstreetmap.de / router.project-osrm.org) — BSD-2-Clause + OSM ODbL 1.0
 - Geocoding: Komoot Photon (photon.komoot.io) — Apache-2.0 + OSM ODbL 1.0
-- Vector Basemaps: OpenFreeMap Fiord / Liberty / Positron (tiles.openfreemap.org) — ODbL 1.0
+- Vector Basemaps: OpenFreeMap Fiord / Liberty (tiles.openfreemap.org) — ODbL 1.0
 - Satellite Imagery: Esri World Imagery (Maxar / Earthstar Geographics) — Esri Master License w/ Attribution
 - Map Engine: MapLibre GL JS v4.7.1 + self-hosted mapbox-gl-rtl-text v0.3.0 — BSD-3-Clause
 - Live Weather & Air Quality: Open-Meteo Forecast & Copernicus CAMS AQ APIs — CC BY 4.0
