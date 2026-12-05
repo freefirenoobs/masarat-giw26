@@ -613,7 +613,7 @@ export default function App() {
     if (maplibregl.getRTLTextPluginStatus() === "unavailable") {
       try {
         maplibregl.setRTLTextPlugin(
-          "https://unpkg.com/@mapbox/mapbox-gl-rtl-text@1.0.0/mapbox-gl-rtl-text.js",
+          `${window.location.origin}/mapbox-gl-rtl-text.js`,
           true
         );
       } catch {
