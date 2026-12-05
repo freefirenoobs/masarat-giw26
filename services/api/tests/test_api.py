@@ -234,3 +234,26 @@ def test_live_weather_night_awareness_spatial_proof_and_siting_breakdown():
     fb = first["factor_breakdown"]
     for k in ("demand_volume_score", "shade_deficit_score", "heat_urgency_score", "service_gap_score"):
         assert 0.0 <= fb[k] <= 100.0
+
+
+def test_role3_microbus_clusters_expanded_metro_and_parking():
+    # 1. Microbus DBSCAN-lite clustering endpoint
+    mc = client.get("/api/v1/transit/microbus-clusters?eps_m=600&min_stops=2")
+    assert mc.status_code == 200
+    mcb = mc.json()
+    assert mcb["algorithm"].startswith("dbscan_lite")
+    assert "clusters" in mcb
+    assert isinstance(mcb["clusters"], list)
+
+    # 2. Expanded Shaded Parking bays (15 bays)
+    pk = client.get("/api/v1/parking/shaded?start_hour=9&end_hour=15")
+    assert pk.status_code == 200
+    assert len(pk.json()["bays"]) >= 15
+
+    # 3. Expanded Metro L1/L2/L3 rail graphs (+36 stations)
+    tl = client.get("/api/v1/transit/lines?lon=31.2356&lat=30.0444&max_dist_m=3000")
+    assert tl.status_code == 200
+    lines = tl.json()["lines"]
+    metro_l1 = next((l for l in lines if l["id"] == "metro_l1"), None)
+    assert metro_l1 is not None
+    assert len(metro_l1["stops"]) >= 25

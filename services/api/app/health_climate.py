@@ -7,8 +7,21 @@ Owned scientifically by Biotech Lead (validated equations for GIW 2026).
 
 from __future__ import annotations
 
-from typing import Dict
+import datetime
+import json
+import time
+import urllib.parse
+import urllib.request
+from typing import Any, Dict, Optional
+from zoneinfo import ZoneInfo
+
 from .solar_engine import solar_position
+
+# Live Open-Meteo CAMS Air Quality cache (30-min TTL, 2.5s timeout, safe fallback)
+_CAIRO_AQ_CACHE: Dict[str, Any] = {}
+_AQ_CACHE_TTL_S = 1800
+_DEFAULT_PM25 = 62.0  # ug/m3 typical Cairo midday
+_DEFAULT_NO2 = 48.0   # ug/m3
 
 # ACSM Compendium of Physical Activities MET values & average speeds (km/h)
 ACTIVITY_PROFILES: Dict[str, Dict[str, float]] = {
@@ -107,8 +120,59 @@ def compute_calories_and_emissions(
     }
 
 
+def fetch_live_cairo_aq() -> Dict[str, Any]:
+    """Fetch live Cairo hourly PM2.5 and NO2 from Open-Meteo CAMS Air Quality (30-min cache, safe fallback)."""
+    now = time.time()
+    if _CAIRO_AQ_CACHE and (now - float(_CAIRO_AQ_CACHE.get("_ts", 0.0))) < _AQ_CACHE_TTL_S:
+        return _CAIRO_AQ_CACHE
+
+    result: Dict[str, Any] = {
+        "pm25_ugm3": _DEFAULT_PM25,
+        "no2_ugm3": _DEFAULT_NO2,
+        "source": "fallback_defaults",
+        "_ts": now,
+    }
+    try:
+        aq_params = urllib.parse.urlencode({
+            "latitude": 30.0444,
+            "longitude": 31.2357,
+            "hourly": "pm2_5,nitrogen_dioxide",
+            "forecast_days": 1,
+            "timezone": "Africa/Cairo",
+        })
+        req = urllib.request.Request(
+            f"https://air-quality-api.open-meteo.com/v1/air-quality?{aq_params}",
+            headers={"User-Agent": "Masarat-GIW2026/1.0"},
+        )
+        with urllib.request.urlopen(req, timeout=2.5) as resp:
+            aq_data = json.loads(resp.read().decode("utf-8"))
+        aq_hourly = aq_data.get("hourly", {})
+        pm25_vals = aq_hourly.get("pm2_5", [])
+        no2_vals = aq_hourly.get("nitrogen_dioxide", [])
+        if pm25_vals:
+            try:
+                cairo_hour = datetime.datetime.now(ZoneInfo("Africa/Cairo")).hour
+            except Exception:
+                cairo_hour = (datetime.datetime.now(datetime.timezone.utc).hour + 2) % 24
+            idx = min(cairo_hour, len(pm25_vals) - 1)
+            if pm25_vals[idx] is not None:
+                result["pm25_ugm3"] = round(float(pm25_vals[idx]), 1)
+                if no2_vals and idx < len(no2_vals) and no2_vals[idx] is not None:
+                    result["no2_ugm3"] = round(float(no2_vals[idx]), 1)
+                result["source"] = "open_meteo_cams"
+    except Exception:
+        pass
+
+    _CAIRO_AQ_CACHE.clear()
+    _CAIRO_AQ_CACHE.update(result)
+    return result
+
+
 def compute_clean_air_score(
-    road_tier: str, hour: float, canyon_hw_ratio: float = 0.5
+    road_tier: str,
+    hour: float,
+    canyon_hw_ratio: float = 0.5,
+    live_aq: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, float | str]:
     """
     Street-scale Clean-Air Exposure Index (0 = severe exhaust, 100 = cleanest air).
@@ -116,7 +180,7 @@ def compute_clean_air_score(
       1. OSM road traffic tier (arterial Teseen vs residential/greenway)
       2. Cairo time-of-day rush-hour traffic multiplier (08:00-10:00, 16:00-20:00)
       3. 3D building street-canyon trapping factor (H/W ratio)
-    TODO (Manual CS Dev B): Blend live Open-Meteo CAMS hourly Cairo PM2.5/NO2 baseline.
+      4. Live Open-Meteo CAMS hourly Cairo PM2.5 / NO2 baseline (cached, safe fallback).
     """
     tier_emission = {
         "greenway": 12.0,
@@ -135,8 +199,12 @@ def compute_clean_air_score(
     else:
         rush_mult = 0.70
 
+    aq = live_aq or fetch_live_cairo_aq()
+    pm25 = float(aq.get("pm25_ugm3", _DEFAULT_PM25))
+    pm25_penalty = max(0.0, min(20.0, (pm25 - 20.0) * 0.25))
+
     canyon_trap = 1.0 + min(0.35, max(0.0, (canyon_hw_ratio - 0.4) * 0.4))
-    pollution_load = min(98.0, tier_emission * rush_mult * canyon_trap)
+    pollution_load = min(98.0, tier_emission * rush_mult * canyon_trap + pm25_penalty)
     clean_score = round(max(2.0, 100.0 - pollution_load), 1)
 
     if clean_score >= 70:
@@ -150,4 +218,6 @@ def compute_clean_air_score(
         "clean_air_score": clean_score,
         "air_quality_label": label,
         "rush_hour_active": rush_mult > 1.0,
+        "live_pm25_ugm3": round(pm25, 1),
+        "aq_source": str(aq.get("source", "fallback_defaults")),
     }

@@ -18,6 +18,7 @@ from fastapi import FastAPI, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from .microbus_clusters import discover_microbus_clusters
 from .routing_engine import plan_route
 from .shaded_parking import rank_shaded_parking
 from .siting_b2b import compute_siting_recommendations
@@ -331,6 +332,16 @@ def nearby_transit_lines(
     """List all Cairo Metro, East Nile Monorail, and Bus routes serving the given location with full ordered stops."""
     lines = get_nearby_transit_lines(lon, lat, max_dist_m=max_dist_m)
     return {"origin": [round(lon, 6), round(lat, 6)], "lines": lines}
+
+
+@app.get("/api/v1/transit/microbus-clusters")
+def microbus_clusters(
+    eps_m: float = Query(500.0, ge=100.0, le=5000.0),
+    min_stops: int = Query(3, ge=2, le=50),
+) -> dict:
+    """PostGIS ST_ClusterDBSCAN demo: discover informal microbus stop clusters.
+    Production queries the PostGIS transit_stops table; in-memory fallback for demo."""
+    return discover_microbus_clusters(dataset=DATASET, eps_m=eps_m, min_stops=min_stops)
 
 
 @app.get("/api/v1/tiles/buildings/{z}/{x}/{y}.pbf")

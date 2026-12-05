@@ -58,6 +58,7 @@ const QUICK_ROUTES: Array<{ label: string; a: SearchPlace; b: SearchPlace }> = [
 ];
 
 function getMapStyle(mode: BasemapMode): string | maplibregl.StyleSpecification {
+  if (mode === "light") return "https://tiles.openfreemap.org/styles/positron";
   if (mode === "street") return "https://tiles.openfreemap.org/styles/liberty";
   if (mode === "dark") return "https://tiles.openfreemap.org/styles/fiord";
   return {
@@ -161,6 +162,7 @@ export default function App() {
   const navMarkerRef = useRef<maplibregl.Marker | null>(null);
   const selectedTransitLineRef = useRef<TransitLineInfo | null>(null);
   const shadowTimerRef = useRef<number | null>(null);
+  const arrowAnimRef = useRef<number | null>(null);
   const dragStartYRef = useRef<number | null>(null);
 
   const initial3D = new URLSearchParams(window.location.search).get("view") !== "2d";
@@ -366,9 +368,21 @@ export default function App() {
 
     // 1. Dynamic 3D Sun Shadows (always mounted beneath 3D buildings; dynamically cast for ALL visible Cairo buildings + route!)
     const shadowColor =
-      basemapRef.current === "dark" ? "#000000" : basemapRef.current === "street" ? "#0f172a" : "#020617";
+      basemapRef.current === "dark"
+        ? "#000000"
+        : basemapRef.current === "light"
+          ? "#64748b"
+          : basemapRef.current === "street"
+            ? "#0f172a"
+            : "#020617";
     const shadowOpacity =
-      basemapRef.current === "dark" ? 0.72 : basemapRef.current === "street" ? 0.48 : 0.56;
+      basemapRef.current === "dark"
+        ? 0.72
+        : basemapRef.current === "light"
+          ? 0.28
+          : basemapRef.current === "street"
+            ? 0.48
+            : 0.56;
     if (!map.getSource("shadows")) {
       map.addSource("shadows", {
         type: "geojson",
@@ -430,6 +444,7 @@ export default function App() {
             "fill-extrusion-height": ["coalesce", ["get", "h"], 12],
             "fill-extrusion-base": ["coalesce", ["get", "m"], 0],
             "fill-extrusion-opacity": 0.86,
+            "fill-extrusion-vertical-gradient": true,
           },
         });
       }
@@ -525,6 +540,19 @@ export default function App() {
         layout: { "line-join": "round", "line-cap": "round" },
         paint: { "line-color": ["coalesce", ["get", "color"], "#10b981"], "line-width": 5 },
       });
+      // Animated flowing white direction dashes along active route (MapLibre-safe dasharray animation)
+      map.addLayer({
+        id: "active-route-arrows",
+        type: "line",
+        source: "active-route",
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: {
+          "line-color": "#ffffff",
+          "line-width": 2.2,
+          "line-opacity": 0.72,
+          "line-dasharray": [0, 4, 3],
+        },
+      });
     } else {
       (map.getSource("active-route") as maplibregl.GeoJSONSource).setData(legsFC);
     }
@@ -579,9 +607,19 @@ export default function App() {
     scheduleShadowRefresh(60);
   }, [scheduleShadowRefresh]);
 
-  // Initialize MapLibre GL JS 3D map
+  // Initialize MapLibre GL JS 3D map (with Arabic RTL text plugin + animated route dashes)
   useEffect(() => {
     if (!mapEl.current || mapRef.current) return;
+    if (maplibregl.getRTLTextPluginStatus() === "unavailable") {
+      try {
+        maplibregl.setRTLTextPlugin(
+          "https://unpkg.com/@mapbox/mapbox-gl-rtl-text@1.0.0/mapbox-gl-rtl-text.js",
+          true
+        );
+      } catch {
+        // Ignore if already registered
+      }
+    }
     const map = new maplibregl.Map({
       container: mapEl.current,
       center: [31.2375, 30.0453],
@@ -668,8 +706,45 @@ export default function App() {
     });
 
     mapRef.current = map;
+
+    // Smooth MapLibre-safe flowing dash animation along active route (12fps, zero console warnings)
+    const dashSeq: number[][] = [
+      [0, 4, 3],
+      [0.5, 4, 2.5],
+      [1, 4, 2],
+      [1.5, 4, 1.5],
+      [2, 4, 1],
+      [2.5, 4, 0.5],
+      [3, 4, 0],
+      [0, 0.5, 3, 3.5],
+      [0, 1, 3, 3],
+      [0, 1.5, 3, 2.5],
+      [0, 2, 3, 2],
+      [0, 2.5, 3, 1.5],
+      [0, 3, 3, 1],
+      [0, 3.5, 3, 0.5],
+    ];
+    let lastStep = -1;
+    const animateDashes = (ts: number) => {
+      const step = Math.floor(ts / 90) % dashSeq.length;
+      if (step !== lastStep && map.getLayer("active-route-arrows")) {
+        lastStep = step;
+        try {
+          map.setPaintProperty("active-route-arrows", "line-dasharray", dashSeq[step]);
+        } catch {
+          // Ignore transient style swap
+        }
+      }
+      arrowAnimRef.current = requestAnimationFrame(animateDashes);
+    };
+    arrowAnimRef.current = requestAnimationFrame(animateDashes);
+
     return () => {
       if (shadowTimerRef.current !== null) window.clearTimeout(shadowTimerRef.current);
+      if (arrowAnimRef.current !== null) {
+        cancelAnimationFrame(arrowAnimRef.current);
+        arrowAnimRef.current = null;
+      }
       map.remove();
       mapRef.current = null;
     };
@@ -689,10 +764,18 @@ export default function App() {
   };
 
   const cycleBasemap = () => {
-    const order: BasemapMode[] = ["dark", "street", "satellite"];
+    const order: BasemapMode[] = ["dark", "street", "satellite", "light"];
     const next = order[(order.indexOf(basemap) + 1) % order.length];
     handleBasemapChange(next);
-    showToast(next === "satellite" ? "Esri Satellite + 3D" : next === "street" ? "Street 3D Map" : "Dark 3D Map");
+    showToast(
+      next === "satellite"
+        ? "Esri Satellite + 3D"
+        : next === "street"
+          ? "Street 3D Map"
+          : next === "light"
+            ? "Light 3D Map"
+            : "Dark 3D Map"
+    );
   };
 
   // Instantly re-cast all viewport & full-path 3D shadows when Sun Hour or Weather Mode changes
@@ -1082,7 +1165,7 @@ export default function App() {
           {is3D ? "3D" : "2D"}
         </button>
         <button className="mobile-fab" onClick={cycleBasemap} title="Switch Map Layer">
-          {basemap === "satellite" ? "🛰️" : basemap === "street" ? "🗺️" : "🌙"}
+          {basemap === "satellite" ? "🛰️" : basemap === "street" ? "🗺️" : basemap === "light" ? "☀️" : "🌙"}
         </button>
         <button className="mobile-fab" onClick={() => handleUseMyLocation(false)} title="Use My GPS Location">
           📍
@@ -1297,10 +1380,11 @@ export default function App() {
 
           <div className="card desktop-only">
             <label>Basemap Layer</label>
-            <div className="pills-3">
-              <button className={basemap === "dark" ? "active" : ""} onClick={() => handleBasemapChange("dark")}>Dark 3D</button>
-              <button className={basemap === "street" ? "active" : ""} onClick={() => handleBasemapChange("street")}>Street 3D</button>
-              <button className={basemap === "satellite" ? "active" : ""} onClick={() => handleBasemapChange("satellite")}>Esri Satellite</button>
+            <div className="pills-4">
+              <button className={basemap === "dark" ? "active" : ""} onClick={() => handleBasemapChange("dark")}>Dark</button>
+              <button className={basemap === "street" ? "active" : ""} onClick={() => handleBasemapChange("street")}>Street</button>
+              <button className={basemap === "satellite" ? "active" : ""} onClick={() => handleBasemapChange("satellite")}>Satellite</button>
+              <button className={basemap === "light" ? "active" : ""} onClick={() => handleBasemapChange("light")}>☀️ Light</button>
             </div>
             <div className="legend-row">
               <span><span className="legend-dot" style={{ background: "#f97316" }} />Transit</span>
@@ -1527,7 +1611,7 @@ export default function App() {
                       setManualHour(false);
                     }}
                   >
-                    🌡️ Live {weatherMode === "live" ? `${weatherMeta.ambientTempC}°C` : "Cairo"} Cairo
+                    🌡️ Live {weatherMode === "live" ? `${weatherMeta.ambientTempC}°C Cairo` : "Cairo"}
                   </button>
                   <button
                     className={`weather-pill summer ${weatherMode === "summer_peak" ? "active" : ""}`}
