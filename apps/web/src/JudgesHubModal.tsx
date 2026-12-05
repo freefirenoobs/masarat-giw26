@@ -262,18 +262,25 @@ export default function JudgesHubModal({
               </div>
 
               <div className="judges-card">
-                <h4>Required Open Data Attribution Notices (§3.4)</h4>
-                <pre className="legal-attrib-box">{`Commercial 3D Buildings (Production):
-Overture Maps Foundation 2026 — Commercial-safe 1.32M Greater Cairo footprints (CDLA Permissive 2.0 / ODbL).
+                <h4>Live Production APIs, Map Tiles & Required Attributions (§3.4)</h4>
+                <pre className="legal-attrib-box">{`Live Runtime APIs & Vector/Imagery Basemaps (Production):
+- Routing: FOSSGIS OSRM (routing.openstreetmap.de / router.project-osrm.org) — BSD-2-Clause + OSM ODbL 1.0
+- Geocoding: Komoot Photon (photon.komoot.io) — Apache-2.0 + OSM ODbL 1.0
+- Vector Basemaps: OpenFreeMap Fiord / Liberty / Positron (tiles.openfreemap.org) — ODbL 1.0
+- Satellite Imagery: Esri World Imagery (Maxar / Earthstar Geographics) — Esri Master License w/ Attribution
+- Map Engine: MapLibre GL JS v4.7.1 + self-hosted mapbox-gl-rtl-text v0.3.0 — BSD-3-Clause
+- Live Weather & Air Quality: Open-Meteo Forecast & Copernicus CAMS AQ APIs — CC BY 4.0
 
-Academic Validation Benchmark Only:
-Building volume data: © German Aerospace Center (DLR), GlobalBuildingAtlas 2023, CC BY-NC 4.0.
-Ching, L., Roth, A. (2023). Nature Scientific Data. DOI: 10.1038/s41597-023-02460-4
+Commercial 3D Buildings & POIs (Production):
+- Overture Maps Foundation (release/2026-11-18.0): 1,320,838 Greater Cairo footprints (Bing + Google + OSM), CDLA Permissive 2.0 / ODbL 1.0.
+- Road network & Transit/Sabil POIs: © OpenStreetMap contributors & Overpass API, ODbL 1.0 (www.openstreetmap.org/copyright).
 
-Population data: WorldPop (www.worldpop.org), University of Southampton, CC BY 4.0.
-Road network: © OpenStreetMap contributors, ODbL 1.0 (www.openstreetmap.org/copyright).
-Climate & AQ data: Open-Meteo & Copernicus Climate Change Service ERA5-Land [2024], CC BY 4.0.
-Human settlement data: © European Commission, Joint Research Centre, GHSL 2023, CC BY 4.0.`}</pre>
+Academic Validation & Calibration Benchmarks Only:
+- Building volume data: © German Aerospace Center (DLR), GlobalBuildingAtlas 2023, CC BY-NC 4.0.
+  Ching, L., Roth, A. (2023). Nature Scientific Data. DOI: 10.1038/s41597-023-02460-4
+- Population data: WorldPop (www.worldpop.org), University of Southampton, CC BY 4.0.
+- Climate reanalysis & AQ audit: Contains modified Copernicus CAMS / ERA5-Land & Sentinel-5P information [2024], CC BY 4.0.
+- Human settlement data: © European Commission, Joint Research Centre, GHSL 2023, CC BY 4.0.`}</pre>
               </div>
 
               <div className="judges-doc-actions">
