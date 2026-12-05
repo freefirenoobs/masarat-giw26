@@ -224,13 +224,32 @@ export interface SitingFactorBreakdown {
   service_gap_score: number;
 }
 
+export interface SitingKpiCard {
+  label: string;
+  value: number;
+  unit: string;
+  colour: string;
+  tooltip: string;
+}
+
+export interface SitingKpiSet {
+  high_priority_zones: SitingKpiCard;
+  avg_shade_cover: SitingKpiCard;
+  monorail_connectivity: SitingKpiCard;
+  population_reached: SitingKpiCard;
+}
+
 export interface SitingResponse {
+  type?: string;
+  kpi?: SitingKpiSet;
   recommendations: Array<{
     id: string;
     location_name: string;
     coord: [number, number];
     asset_type: string;
     priority_score: number;
+    tier?: string;
+    colour?: string;
     crs?: string;
     grid_cell_m?: number;
     target_b2b_client: string;

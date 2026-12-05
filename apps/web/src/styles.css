@@ -1368,3 +1368,352 @@ input[type="range"] {
   border-color: #38bdf8;
   color: #ffffff;
 }
+
+/* ===== ROLE 4 KPI CARDS & JUDGES / DOCS HUB ===== */
+.judges-pill-btn {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(245, 158, 11, 0.16);
+  color: #fde68a;
+  font-weight: 700;
+  font-size: 11.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.judges-pill-btn:hover {
+  background: rgba(245, 158, 11, 0.28);
+}
+
+.map-chip.action-judges {
+  border-color: rgba(251, 191, 36, 0.65);
+  color: #fde68a;
+}
+
+.kpi-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 6px;
+}
+
+.kpi-card {
+  background: #0b1220;
+  border: 1px solid #334155;
+  border-left-width: 3px;
+  border-radius: 9px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kpi-card small {
+  font-size: 10.5px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.kpi-card strong {
+  font-size: 17px;
+  line-height: 1.15;
+}
+
+.kpi-card span {
+  font-size: 10px;
+  color: #cbd5e1;
+}
+
+.judges-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(2, 6, 23, 0.82);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.judges-modal-shell {
+  width: min(1040px, 100%);
+  max-height: 92dvh;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+.judges-modal-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid #1e293b;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.judges-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 18px;
+  border-bottom: 1px solid #1e293b;
+  background: #0b1220;
+  overflow-x: auto;
+}
+
+.judges-tabs button {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid #334155;
+  background: #172033;
+  color: #cbd5e1;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.judges-tabs button.active {
+  background: #00C9A7;
+  border-color: #34d399;
+  color: #052e16;
+}
+
+.judges-modal-body {
+  padding: 16px 18px 22px;
+  overflow-y: auto;
+}
+
+.judges-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.judges-hero {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.1));
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.judges-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #34d399;
+}
+
+.judges-hero h3 {
+  margin: 4px 0 6px;
+  font-size: 17px;
+}
+
+.judges-hero p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.48;
+  color: #e2e8f0;
+}
+
+.judges-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.judges-cta {
+  padding: 8px 13px;
+  border-radius: 8px;
+  border: none;
+  background: #00C9A7;
+  color: #052e16;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.judges-cta.secondary {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+}
+
+.judges-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.judges-stat-card {
+  background: #0b1220;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.judges-stat-card small {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.judges-stat-card strong {
+  font-size: 18px;
+}
+
+.judges-stat-card span {
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.35;
+}
+
+.judges-card {
+  background: #0b1220;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.judges-card h4 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #f8fafc;
+}
+
+.judges-stack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+}
+
+.judges-stack-grid p {
+  margin: 4px 0 0;
+  line-height: 1.4;
+}
+
+.judges-doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.judges-doc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.judges-doc-btn.primary {
+  background: #00C9A7;
+  color: #052e16;
+}
+
+.judges-doc-btn.secondary {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #475569;
+}
+
+.charts-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.chart-card {
+  background: #0b1220;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.chart-card:hover {
+  border-color: #38bdf8;
+}
+
+.chart-card img {
+  width: 100%;
+  height: 195px;
+  object-fit: cover;
+  display: block;
+  background: #ffffff;
+}
+
+.chart-meta {
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.chart-meta strong {
+  font-size: 12px;
+  color: #f8fafc;
+}
+
+.chart-meta small {
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.35;
+}
+
+.chart-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(2, 6, 23, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.chart-lightbox-inner {
+  width: min(960px, 100%);
+  max-height: 92dvh;
+  background: #0f172a;
+  border: 1px solid #475569;
+  border-radius: 12px;
+  padding: 14px;
+  overflow-y: auto;
+}
+
+.chart-lightbox-inner img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.legal-attrib-box {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #020617;
+  border: 1px solid #1e293b;
+  color: #cbd5e1;
+  font-size: 11.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}

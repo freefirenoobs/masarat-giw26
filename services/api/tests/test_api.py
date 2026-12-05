@@ -257,3 +257,26 @@ def test_role3_microbus_clusters_expanded_metro_and_parking():
     metro_l1 = next((l for l in lines if l["id"] == "metro_l1"), None)
     assert metro_l1 is not None
     assert len(metro_l1["stops"]) >= 25
+
+
+def test_role4_bi_siting_scores_and_kpis():
+    valid_colours = {"#00C9A7", "#FFD700", "#FF8C00", "#666666", "#FF4444"}
+    kpi_keys = {"high_priority_zones", "avg_shade_cover", "monorail_connectivity", "population_reached"}
+
+    for url in (
+        "/api/v1/siting/recommendations?asset_type=all",
+        "/api/v1/siting/scores?stream_type=escooter_hub",
+        "/api/v1/siting/scores?stream_type=shade_shelter",
+    ):
+        resp = client.get(url)
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["type"] == "FeatureCollection"
+        assert set(body["kpi"].keys()) == kpi_keys
+        for k in kpi_keys:
+            assert body["kpi"][k]["colour"] in valid_colours
+        assert len(body["recommendations"]) >= 1
+        assert len(body["features"]) >= 1
+        first = body["recommendations"][0]
+        assert first["colour"] in valid_colours
+        assert len(first["tier"]) >= 4

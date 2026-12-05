@@ -470,6 +470,25 @@ def shaded_parking(
 
 @app.get("/api/v1/siting/recommendations")
 def siting_recommendations(
-    asset_type: Literal["all", "escooter_hub", "shaded_shelter", "water_station"] = "all",
+    asset_type: Literal["all", "escooter_hub", "shaded_shelter", "shade_shelter", "water_station"] = "all",
+    min_score: float = Query(0.0, ge=0.0, le=100.0),
 ) -> dict:
-    return compute_siting_recommendations(dataset=DATASET, asset_type=asset_type)
+    return compute_siting_recommendations(dataset=DATASET, asset_type=asset_type, min_score=min_score)
+
+
+@app.get("/api/v1/siting/scores")
+def siting_scores(
+    stream_type: Literal["all", "escooter_hub", "shade_shelter", "shaded_shelter", "water_station"] = "escooter_hub",
+    xmin: Optional[float] = Query(None, ge=-180.0, le=180.0),
+    ymin: Optional[float] = Query(None, ge=-90.0, le=90.0),
+    xmax: Optional[float] = Query(None, ge=-180.0, le=180.0),
+    ymax: Optional[float] = Query(None, ge=-90.0, le=90.0),
+    min_score: float = Query(0.0, ge=0.0, le=100.0),
+) -> dict:
+    bbox = (xmin, ymin, xmax, ymax) if None not in (xmin, ymin, xmax, ymax) else None  # type: ignore[arg-type]
+    return compute_siting_recommendations(
+        dataset=DATASET,
+        asset_type=stream_type,
+        min_score=min_score,
+        bbox=bbox,
+    )

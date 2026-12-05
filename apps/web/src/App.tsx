@@ -14,6 +14,7 @@ import {
 } from "./api";
 import { buildViewportShadowsGeoJSON } from "./shadowEngine";
 import { buildGizaPyramidsGeoJSON } from "./pyramids3d";
+import JudgesHubModal from "./JudgesHubModal";
 import {
   bearingDeg,
   evaluatePositionOnRoute,
@@ -204,6 +205,10 @@ export default function App() {
     liveHour: 14,
   });
   const [proofOpen, setProofOpen] = useState<boolean>(false);
+  const [judgesOpen, setJudgesOpen] = useState<boolean>(() => {
+    const h = window.location.hash.toLowerCase();
+    return h === "#judges" || h === "#docs";
+  });
   const [shadowCount, setShadowCount] = useState<number>(0);
 
   // Live Turn-by-Turn Landmark Navigation + Cairo Transit Lines Explorer state
@@ -310,6 +315,16 @@ export default function App() {
     },
     [refreshViewportShadows]
   );
+
+  // Open Judges & Docs modal automatically when navigating to #judges or #docs
+  useEffect(() => {
+    const syncHash = () => {
+      const h = window.location.hash.toLowerCase();
+      if (h === "#judges" || h === "#docs") setJudgesOpen(true);
+    };
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, []);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -1468,6 +1483,12 @@ export default function App() {
               💧 Nearest Water
             </button>
             <button
+              className="map-chip action-judges"
+              onClick={() => setJudgesOpen(true)}
+            >
+              💼 Judges & Docs
+            </button>
+            <button
               className="map-chip action-run"
               onClick={() => {
                 setTab("route");
@@ -1691,11 +1712,16 @@ export default function App() {
             <div className="brand-row">
               <div>
                 <h2 style={{ margin: 0 }}>Masarat</h2>
-                <small style={{ color: "#94a3b8" }}>masarat.app · Smart Car-Free Commuter</small>
+                <small style={{ color: "#94a3b8" }}>masarat.app · Cairo&apos;s 3D Geospatial Commuter</small>
               </div>
-              <button className={`btn-3d ${is3D ? "active" : ""}`} onClick={() => setIs3D((v) => !v)}>
-                {is3D ? "3D View" : "2D Map"}
-              </button>
+              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                <button className="judges-pill-btn" onClick={() => setJudgesOpen(true)}>
+                  💼 Judges & Docs
+                </button>
+                <button className={`btn-3d ${is3D ? "active" : ""}`} onClick={() => setIs3D((v) => !v)}>
+                  {is3D ? "3D View" : "2D Map"}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -2380,13 +2406,36 @@ export default function App() {
             <div className="card">
               <strong>📊 B2B / B2G Spatial Location Intelligence</strong>
               <small style={{ display: "block", color: "#94a3b8", marginTop: 2 }}>
-                EPSG:32636 · 400m × 400m Grid Scoring — tap any hotspot to inspect in 3D.
+                EPSG:32636 · Role 4 Weighted Siting Formulas (Shaheen et al. + Bröde et al. UTCI)
               </small>
+              {siting?.kpi && (
+                <div className="kpi-grid-4">
+                  {[
+                    siting.kpi.high_priority_zones,
+                    siting.kpi.avg_shade_cover,
+                    siting.kpi.monorail_connectivity,
+                    siting.kpi.population_reached,
+                  ].map((card) => (
+                    <div
+                      key={card.label}
+                      className="kpi-card"
+                      style={{ borderColor: card.colour }}
+                      title={card.tooltip}
+                    >
+                      <small>{card.label}</small>
+                      <strong style={{ color: card.colour }}>
+                        {typeof card.value === "number" ? card.value.toLocaleString() : card.value}
+                      </strong>
+                      <span>{card.unit}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
               {siting?.recommendations.slice(0, 8).map((s) => (
                 <div
                   key={s.id}
                   className="metric-box clickable"
-                  style={{ marginTop: 8 }}
+                  style={{ marginTop: 8, borderLeft: s.colour ? `3px solid ${s.colour}` : undefined }}
                   onClick={() => {
                     mapRef.current?.flyTo({ center: s.coord, zoom: 15.8, pitch: is3D ? 56 : 0, duration: 900 });
                     if (window.innerWidth <= 860) setSheetSnap("peek");
@@ -2394,7 +2443,16 @@ export default function App() {
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
                     <strong>{s.location_name}</strong>
-                    <span style={{ color: "#34d399", fontWeight: 800 }}>{s.priority_score}/100</span>
+                    <span
+                      style={{
+                        color: s.colour || "#34d399",
+                        fontWeight: 800,
+                        whiteSpace: "nowrap",
+                        fontSize: 12,
+                      }}
+                    >
+                      {s.priority_score}/100 {s.tier ? `· ${s.tier}` : ""}
+                    </span>
                   </div>
                   <div style={{ marginTop: 2 }}>
                     <small style={{ color: "#e2e8f0" }}>
@@ -2445,6 +2503,9 @@ export default function App() {
               {lm.label}
             </button>
           ))}
+          <button className="map-chip action-judges" onClick={() => setJudgesOpen(true)}>
+            💼 Judges & Docs
+          </button>
         </div>
 
         {navActive && route?.turn_by_turn && route.turn_by_turn[navStepIdx] && (() => {
@@ -2554,6 +2615,19 @@ export default function App() {
         )}
         <main ref={mapEl} className="map-container" />
       </div>
+
+      <JudgesHubModal
+        open={judgesOpen}
+        onClose={() => {
+          setJudgesOpen(false);
+          if (window.location.hash === "#judges" || window.location.hash === "#docs") {
+            window.history.replaceState(null, "", window.location.pathname + window.location.search);
+          }
+        }}
+        totalBuildings={totalCairoBuildings}
+        transitStops={health?.transit_stops_loaded}
+        waterFountains={health?.hydration_pois_loaded}
+      />
     </div>
   );
 }
