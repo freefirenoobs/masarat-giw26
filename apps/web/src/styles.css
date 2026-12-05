@@ -1899,15 +1899,76 @@ input[type="range"] {
   letter-spacing: 0.02em;
 }
 
-.app-shell.theme-light .input-box,
+.app-shell.theme-light .input-box {
+  background: transparent;
+  border: none;
+}
+
+.app-shell.theme-light .search-input,
 .app-shell.theme-light select {
   background: #f8fafc;
   border: 1px solid #cbd5e1;
   color: #0f172a;
 }
 
-.app-shell.theme-light .search-input {
-  color: #0f172a;
+.app-shell.theme-light .search-input:focus {
+  background: #ffffff;
+  border-color: #0284c7;
+}
+
+.muted-sub {
+  color: #94a3b8;
+}
+
+.accent-emerald {
+  color: #34d399;
+  font-weight: 700;
+}
+
+.accent-sky {
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+.mobile-edit-pill {
+  font-size: 11px;
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+.siting-rationale {
+  color: #e2e8f0;
+  line-height: 1.38;
+  display: block;
+}
+
+.siting-justif {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #7dd3fc;
+  line-height: 1.38;
+}
+
+.app-shell.theme-light .muted-sub {
+  color: #64748b;
+}
+
+.app-shell.theme-light .accent-emerald {
+  color: #047857;
+}
+
+.app-shell.theme-light .accent-sky,
+.app-shell.theme-light .mobile-edit-pill {
+  color: #0284c7;
+}
+
+.app-shell.theme-light .siting-rationale {
+  color: #334155;
+}
+
+.app-shell.theme-light .siting-justif {
+  color: #0369a1;
+  font-weight: 600;
 }
 
 .app-shell.theme-light .search-input::placeholder {

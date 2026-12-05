@@ -1463,7 +1463,7 @@ export default function App() {
                 <span style={{ color: "#ef4444" }}>●</span> {shortLabel(dest.name)}
               </div>
             </div>
-            <span style={{ fontSize: 11, color: "#38bdf8", fontWeight: 700 }}>Edit</span>
+            <span className="mobile-edit-pill">Edit</span>
           </button>
 
           <div className="mobile-pill-strip">
@@ -1649,8 +1649,8 @@ export default function App() {
                   <>
                     <span>{modeIcon(route.activity)}</span>
                     <span>{activeDurMin} min</span>
-                    <span style={{ color: "#34d399" }}>· {route.total_distance_km} km</span>
-                    <span style={{ color: "#38bdf8", fontSize: 12 }}>· {route.thermal_comfort.route_feels_like_c}°C</span>
+                    <span className="accent-emerald">· {route.total_distance_km} km</span>
+                    <span className="accent-sky" style={{ fontSize: 12 }}>· {route.thermal_comfort.route_feels_like_c}°C</span>
                   </>
                 ) : (
                   <span>Masarat · Smart Car-Free Commuter</span>
@@ -2241,7 +2241,7 @@ export default function App() {
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                 <div>
                   <strong>🚆 Public Transit Near {shortLabel(origin.name)}</strong>
-                  <small style={{ display: "block", color: "#94a3b8", marginTop: 2 }}>
+                  <small className="muted-sub" style={{ display: "block", marginTop: 2 }}>
                     Metro, East Nile Monorail & Buses serving your area — tap any line to see every stop.
                   </small>
                 </div>
@@ -2261,15 +2261,15 @@ export default function App() {
                   const isExpanded = expandedLineId === line.id;
                   const isPreviewed = selectedTransitLine?.id === line.id;
                   return (
-                    <div key={line.id} className="transit-line-card" style={{ borderColor: isPreviewed ? line.color : "#1e293b" }}>
+                    <div key={line.id} className="transit-line-card" style={{ borderColor: isPreviewed ? line.color : undefined }}>
                       <div className="transit-line-head">
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <span className="transit-pill" style={{ background: line.color }}>
                             {line.mode} · ~{line.fare_egp} EGP · Every {line.headway_min} min
                           </span>
                           <div style={{ fontWeight: 700, fontSize: 13 }}>{line.name}</div>
-                          <div style={{ fontSize: 11.5, color: "#94a3b8", marginTop: 2 }}>{line.direction}</div>
-                          <div style={{ fontSize: 11.5, color: "#34d399", marginTop: 4 }}>
+                          <div className="muted-sub" style={{ fontSize: 11.5, marginTop: 2 }}>{line.direction}</div>
+                          <div className="accent-emerald" style={{ fontSize: 11.5, marginTop: 4 }}>
                             📍 Nearest Stop: <strong>{line.nearest_stop}</strong> ({Math.round(line.distance_m)} m)
                           </div>
                         </div>
@@ -2375,7 +2375,7 @@ export default function App() {
                     mapRef.current?.flyTo({ center: b.coord, zoom: 16.0, pitch: is3D ? 56 : 0, duration: 900 });
                   }}
                 >
-                  <strong>{b.name_en}</strong> — <span style={{ color: "#34d399" }}>{b.shade_coverage_pct}% Shaded</span>
+                  <strong>{b.name_en}</strong> — <span className="accent-emerald">{b.shade_coverage_pct}% Shaded</span>
                   <div>
                     <small>
                       Window: {b.shaded_window} · Cabin ~{b.est_cabin_temp_c}°C (-{b.cabin_heat_reduction_c}°C)
@@ -2399,7 +2399,7 @@ export default function App() {
           {tab === "siting" && (
             <div className="card">
               <strong>📊 B2B / B2G Spatial Location Intelligence</strong>
-              <small style={{ display: "block", color: "#94a3b8", marginTop: 2 }}>
+              <small className="muted-sub" style={{ display: "block", marginTop: 2 }}>
                 EPSG:32636 · Role 4 Weighted Siting Formulas (Shaheen et al. + Bröde et al. UTCI)
               </small>
               {siting?.kpi && (
@@ -2448,8 +2448,8 @@ export default function App() {
                       {s.priority_score}/100 {s.tier ? `· ${s.tier}` : ""}
                     </span>
                   </div>
-                  <div style={{ marginTop: 2 }}>
-                    <small style={{ color: "#e2e8f0" }}>
+                  <div style={{ marginTop: 3 }}>
+                    <small className="siting-rationale">
                       <strong>{s.target_b2b_client}:</strong> {s.rationale}
                     </small>
                   </div>
@@ -2474,7 +2474,7 @@ export default function App() {
                     </div>
                   )}
                   {s.data_justification && (
-                    <div style={{ marginTop: 6, fontSize: 11, color: "#7dd3fc" }}>
+                    <div className="siting-justif">
                       📌 {s.data_justification}
                     </div>
                   )}
