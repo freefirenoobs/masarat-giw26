@@ -690,7 +690,7 @@ export default function App() {
       try {
         void Promise.resolve(
           maplibregl.setRTLTextPlugin(
-            `${window.location.origin}/mapbox-gl-rtl-text.js`,
+            `${window.location.origin}/mapbox-gl-rtl-text-v023.js`,
             true
           )
         ).catch(() => {});

@@ -12,7 +12,11 @@ import type {
   WeatherMode,
 } from "./types";
 
-export const API_BASE = import.meta.env.VITE_API_BASE || "http://127.0.0.1:8000";
+export const API_BASE =
+  import.meta.env.VITE_API_BASE ||
+  (typeof window !== "undefined" && window.location.hostname.endsWith("masarat.app")
+    ? "https://masarat-api.masarat.app"
+    : "http://127.0.0.1:8000");
 
 export async function fetchHealth(): Promise<HealthResponse> {
   const res = await fetch(`${API_BASE}/api/v1/health`);
