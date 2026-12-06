@@ -149,19 +149,20 @@ html, body, #root {
 
 .toast-banner {
   position: absolute;
-  top: 56px;
+  bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 35;
-  background: rgba(16, 185, 129, 0.95);
+  background: rgba(16, 185, 129, 0.96);
   color: #052e16;
-  padding: 8px 14px;
+  padding: 9px 16px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   max-width: 90%;
   text-align: center;
+  pointer-events: none;
 }
 
 /* ===== CARDS & CONTROLS ===== */
@@ -1275,7 +1276,8 @@ input[type="range"] {
   }
 
   .toast-banner {
-    top: 118px;
+    bottom: 225px;
+    top: auto;
   }
 
   .nav-hud {
@@ -1460,15 +1462,25 @@ input[type="range"] {
 
 .judges-tabs {
   display: flex;
-  gap: 6px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
   padding: 10px 18px;
   border-bottom: 1px solid #1e293b;
   background: #0b1220;
   overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.judges-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .judges-tabs button {
-  padding: 7px 12px;
+  flex-shrink: 0;
+  padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid #334155;
   background: #172033;
@@ -1653,10 +1665,11 @@ input[type="range"] {
 
 .chart-card img {
   width: 100%;
-  height: 195px;
-  object-fit: cover;
+  height: 210px;
+  object-fit: contain;
   display: block;
-  background: #ffffff;
+  background: #0b1220;
+  padding: 6px;
 }
 
 .chart-meta {
@@ -2361,4 +2374,34 @@ input[type="range"] {
 .app-shell.theme-light .panel-scroll::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 999px;
+}
+
+/* Search modal popular cards + Dark UI map attribution contrast */
+.search-item.popular-card {
+  background: #172033;
+  border: 1px solid #26334d;
+  border-radius: 10px;
+}
+
+.app-shell.theme-light .search-item.popular-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+}
+
+.app-shell.theme-light .search-item.popular-card strong {
+  color: #0f172a;
+}
+
+.app-shell.theme-light .search-item.popular-card small {
+  color: #64748b;
+}
+
+.app-shell.theme-dark .maplibregl-ctrl-attrib {
+  background: rgba(15, 23, 42, 0.85) !important;
+  color: #cbd5e1 !important;
+}
+
+.app-shell.theme-dark .maplibregl-ctrl-attrib a {
+  color: #93c5fd !important;
 }

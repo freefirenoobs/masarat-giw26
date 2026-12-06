@@ -100,8 +100,12 @@ def compute_calories_and_emissions(
 
     total_km = active_km + transit_km
     baseline_car_co2_g = total_km * CAR_CO2_G_PER_KM
-    actual_co2_g = active_km * prof["co2_g_per_km"] + transit_km * TRANSIT_CO2_G_PER_KM
-    co2_saved_g = max(0.0, baseline_car_co2_g - actual_co2_g)
+    if activity == "car":
+        actual_co2_g = baseline_car_co2_g
+        co2_saved_g = 0.0
+    else:
+        actual_co2_g = active_km * prof["co2_g_per_km"] + transit_km * TRANSIT_CO2_G_PER_KM
+        co2_saved_g = max(0.0, baseline_car_co2_g - actual_co2_g)
 
     baseline_taxi_egp = total_km * CAR_COST_EGP_PER_KM
     est_trip_egp = (

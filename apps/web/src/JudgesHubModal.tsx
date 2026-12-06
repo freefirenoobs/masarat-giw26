@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface JudgesHubModalProps {
   open: boolean;
@@ -48,6 +48,20 @@ export default function JudgesHubModal({
 }: JudgesHubModalProps) {
   const [hubTab, setHubTab] = useState<HubTab>("pitch");
   const [zoomChart, setZoomChart] = useState<{ src: string; title: string; caption: string } | null>(null);
+  const accentGold = uiTheme === "light" ? "#b45309" : "#FFD700";
+  const accentTeal = uiTheme === "light" ? "#047857" : "#00C9A7";
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (zoomChart) setZoomChart(null);
+        else onClose();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, zoomChart, onClose]);
 
   if (!open) return null;
 
@@ -122,12 +136,12 @@ export default function JudgesHubModal({
                 </div>
                 <div className="judges-stat-card">
                   <small>Peak UTCI Shade Relief</small>
-                  <strong style={{ color: "#00C9A7" }}>-6.6°C</strong>
+                  <strong style={{ color: accentTeal }}>-6.6°C</strong>
                   <span>Live Cairo temp & Day/Night honesty mode</span>
                 </div>
                 <div className="judges-stat-card">
                   <small>East Cairo Transit Gap</small>
-                  <strong style={{ color: "#FFD700" }}>66.46%</strong>
+                  <strong style={{ color: accentGold }}>66.46%</strong>
                   <span>&gt;600 m walk + {waterFountains} Cooling Sabil POIs</span>
                 </div>
               </div>
@@ -162,12 +176,12 @@ export default function JudgesHubModal({
                 </div>
                 <div className="judges-stat-card">
                   <small>SaaS Gross Margin</small>
-                  <strong style={{ color: "#00C9A7" }}>~82%</strong>
+                  <strong style={{ color: accentTeal }}>~82%</strong>
                   <span>Break-even at ~6 active B2B clients</span>
                 </div>
                 <div className="judges-stat-card">
                   <small>Year 1 → Year 3 Target (SOM)</small>
-                  <strong style={{ color: "#FFD700" }}>1.08M → 10.3M EGP</strong>
+                  <strong style={{ color: accentGold }}>1.08M → 10.3M EGP</strong>
                   <span>3 pilot clients → 20 B2B clients + 4 Gov contracts</span>
                 </div>
                 <div className="judges-stat-card">

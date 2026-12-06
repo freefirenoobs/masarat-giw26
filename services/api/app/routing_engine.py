@@ -559,7 +559,7 @@ def _build_mode_recommendations(
             "calories_kcal": round(1.3 * user_weight_kg * (car_min / 60.0), 0),
             "co2_saved_g": 0,
             "recommended": best_mode == "car",
-            "reason": "Door-to-door driving — check Shaded Park tab to avoid 55°C car cabins.",
+            "reason": "Door-to-door driving — open Shaded Parking (More Options) to avoid 55°C car cabins.",
         },
     ]
     cards.sort(key=lambda c: (not c["recommended"], c["duration_min"]))
@@ -667,7 +667,7 @@ def plan_route(
         turn_by_turn = _build_turn_by_turn(car_res.get("raw_steps", []), buildings, stops, water_pois, hour, month)
         legs = [{
             "mode": "car",
-            "label": "Drive on Cairo Roads (Tip: Check Shaded Park tab at destination)",
+            "label": "Drive on Cairo Roads (Tip: Check Shaded Parking in More Options)",
             "distance_m": round(transit_m, 0),
             "duration_min": round(car_res["duration_s"] / 60.0, 1),
             "fare_egp": round((transit_m / 1000.0) * CAR_COST_EGP_PER_KM, 0),
@@ -675,7 +675,7 @@ def plan_route(
         }]
         recommendation_banner = (
             f"Car Driving Route ({transit_m/1000:.2f} km, ~{round(car_res['duration_s']/60.0)} min) — "
-            f"check Shaded Park tab to keep your cabin cool!"
+            f"open Shaded Parking in More Options to keep your cabin cool!"
         )
 
     # Case 2: Direct Active Trip (Walk / Brisk Walk / Run / E-Bike / E-Scooter)

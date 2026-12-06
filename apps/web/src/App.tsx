@@ -663,14 +663,24 @@ export default function App() {
     // Trigger live viewport + full-path 3D shadow projection
     scheduleShadowRefresh(60);
 
-    // Hide raw flat-topped pyramid cubes (h >= 45m) when viewing Giza Plateau so stepped 3D pyramids stand cleanly
+    // Hide raw flat-topped pyramid cubes when viewing Giza Plateau so stepped 3D pyramids stand cleanly
     const c = map.getCenter();
     const inGizaPlateau = c.lng >= 31.11 && c.lng <= 31.155 && c.lat >= 29.955 && c.lat <= 29.995;
     const gizaFilter: maplibregl.FilterSpecification | null = inGizaPlateau
-      ? ["<", ["coalesce", ["get", "h"], 12], 45]
+      ? ["<", ["coalesce", ["get", "h"], 12], 14]
       : null;
     if (map.getLayer("cairo-buildings-3d")) map.setFilter("cairo-buildings-3d", gizaFilter);
     if (map.getLayer("cairo-buildings-2d")) map.setFilter("cairo-buildings-2d", gizaFilter);
+    // Also hide OpenFreeMap basemap native 3D building layer on Giza Plateau so pyramids aren't engulfed
+    for (const lyr of map.getStyle()?.layers || []) {
+      if (lyr.type === "fill-extrusion" && lyr.id !== "cairo-buildings-3d" && lyr.id !== "giza-pyramids-3d" && lyr.id !== "buildings-3d") {
+        try {
+          map.setLayoutProperty(lyr.id, "visibility", inGizaPlateau ? "none" : "visible");
+        } catch {
+          // Ignore immutable style layers
+        }
+      }
+    }
   }, [scheduleShadowRefresh]);
 
   // Initialize MapLibre GL JS 3D map (with Arabic RTL text plugin + animated route dashes)
@@ -704,10 +714,24 @@ export default function App() {
       const c = map.getCenter();
       const inGiza = c.lng >= 31.11 && c.lng <= 31.155 && c.lat >= 29.955 && c.lat <= 29.995;
       const gizaFilter: maplibregl.FilterSpecification | null = inGiza
-        ? ["<", ["coalesce", ["get", "h"], 12], 45]
+        ? ["<", ["coalesce", ["get", "h"], 12], 14]
         : null;
       if (map.getLayer("cairo-buildings-3d")) map.setFilter("cairo-buildings-3d", gizaFilter);
       if (map.getLayer("cairo-buildings-2d")) map.setFilter("cairo-buildings-2d", gizaFilter);
+      for (const lyr of map.getStyle()?.layers || []) {
+        if (lyr.type === "fill-extrusion" && lyr.id !== "cairo-buildings-3d" && lyr.id !== "giza-pyramids-3d" && lyr.id !== "buildings-3d") {
+          try {
+            map.setLayoutProperty(lyr.id, "visibility", inGiza ? "none" : "visible");
+          } catch {
+            // Ignore immutable style layers
+          }
+        }
+      }
+      // Keep landmark chip highlight synced with current map center
+      const near = CAIRO_LANDMARKS.find(
+        (lm) => Math.abs(lm.center[0] - c.lng) < 0.035 && Math.abs(lm.center[1] - c.lat) < 0.035
+      );
+      setActiveLandmark(near ? near.id : "");
     });
     map.on("sourcedata", (e) => {
       if (e.sourceId === "cairo-3d-tiles" && e.isSourceLoaded) {
@@ -1375,18 +1399,8 @@ export default function App() {
     );
   }, [showToast]);
 
-  // Gracefully use live GPS on initial load if permission is already granted
-  useEffect(() => {
-    if (!navigator.geolocation || !navigator.permissions?.query) return;
-    navigator.permissions
-      .query({ name: "geolocation" as PermissionName })
-      .then((status) => {
-        if (status.state === "granted") {
-          handleUseMyLocation(true);
-        }
-      })
-      .catch(() => {});
-  }, [handleUseMyLocation]);
+  // Note: Keep default AUC Tahrir -> Talaat Harb showcase route on initial load;
+  // live GPS activates on user tap (📍 GPS or ▶ Start Navigation) rather than hijacking the opening demo.
 
   const swapEndpoints = () => {
     const prevO = origin;
@@ -1517,6 +1531,13 @@ export default function App() {
         <button className="mobile-fab" onClick={cycleBasemap} title="Switch Map Layer">
           {basemap === "satellite" ? "🛰️" : basemap === "street" ? "🗺️" : "🌙"}
         </button>
+        <button
+          className="mobile-fab"
+          onClick={() => setUiTheme((t) => (t === "light" ? "dark" : "light"))}
+          title={uiTheme === "light" ? "Switch to Dark UI" : "Switch to Light UI"}
+        >
+          {uiTheme === "light" ? "🌙" : "☀️"}
+        </button>
         <button className="mobile-fab" onClick={() => handleUseMyLocation(false)} title="Use My GPS Location">
           📍
         </button>
@@ -1612,8 +1633,7 @@ export default function App() {
             ).map((p, idx) => (
               <button
                 key={idx}
-                className="search-item"
-                style={{ background: "#172033", borderRadius: 10 }}
+                className="search-item popular-card"
                 onClick={() => {
                   if (activeSearchField === "origin") {
                     setOrigin(p);
@@ -1914,9 +1934,17 @@ export default function App() {
                       <small>{route.health_and_climate.active_duration_min} min active</small>
                     </div>
                     <div className="metric-box">
-                      <small>CO₂ Saved</small>
+                      <small>
+                        {route.activity === "car" || (route.activity === "auto" && route.recommended_mode === "car")
+                          ? "CO₂ Saved (Car)"
+                          : "CO₂ Saved"}
+                      </small>
                       <div className="metric-val">{route.health_and_climate.co2_saved_grams} g</div>
-                      <small>~{route.health_and_climate.egp_saved_vs_taxi} EGP saved</small>
+                      <small>
+                        {route.activity === "car" || (route.activity === "auto" && route.recommended_mode === "car")
+                          ? "Switch to Walk/Transit"
+                          : `~${route.health_and_climate.egp_saved_vs_taxi} EGP saved`}
+                      </small>
                     </div>
                     <div className="metric-box">
                       <small>Clean Air</small>
